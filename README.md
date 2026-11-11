@@ -61,15 +61,10 @@ The cardiovascular disease dataset contains **70,000 patient records** and multi
 
 The dataset is used to investigate binary cardiovascular disease prediction.
 
-### 2. Diabetes 130-US Hospitals Dataset
+### 2. Diabetes Health Indicators Dataset
 
-The Diabetes 130-US Hospitals dataset contains approximately **101,000 healthcare encounters** collected from **130 US hospitals** between 1999 and 2008.
+The current notebook uses Kaggle lexteboul/diabetes-health-indicators-dataset, file diabetes_binary_health_indicators_BRFSS2015.csv (253,680 source rows in saved notebook output). Full and reduced feature sets are representations of this same dataset. The supervisor-approved dataset switch was confirmed by the team on 11 November 2026.
 
-**Source:** UCI Machine Learning Repository
-
-[Diabetes 130-US Hospitals Dataset](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008)
-
-The dataset provides a particularly relevant foundation for investigating distributed healthcare learning because it originates from multiple hospitals.
 
 ---
 
@@ -322,3 +317,33 @@ Developed as a research-based undergraduate project in Computer Science.
 ## 📜 License
 
 This project is developed for academic and research purposes.
+
+## Verified audit and Week 1 tools (11 November 2026)
+
+Separate revised preparation is now available (legacy files remain unchanged):
+
+```powershell
+python scripts/prepare_revised_data.py
+python scripts/verify_revised_data.py
+```
+
+Preparation requires both selected raw files and their audited hashes; it refuses an existing output directory. Generated records, source indices and training-only scaler JSON are local under ignored `data/processed/revised_v1/`. Target ratios are 64/16/20 with feature-group separation; details and verified counts are in [experiment protocol](docs/experiment-protocol.md). The dashboard now uses separately versioned revised hospital summaries and revised baseline outputs. Do not compare old/new scores as if they used identical splits.
+
+Evaluation 1: **1 December 2026** (team confirmed). See [project status](docs/project-status.md), [protocol](docs/experiment-protocol.md), [architecture](docs/architecture.md), and [weekly log](docs/weekly-log.md). These qualify older progress claims above: processed train/test content overlap remains unresolved, and Flower/FNN training is not implemented.
+
+From the repository root (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+python scripts/audit_data.py
+python scripts/partition_data.py --revised
+.\.venv\Scripts\python.exe scripts/revised_baselines.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts/smoke_dashboard.py
+.\.venv\Scripts\python.exe -m streamlit run dashboard.py
+```
+
+The dashboard reads `results/revised_partition_summary.json` and `results/revised_v1/` baseline JSON; absent outputs appear unavailable. Local/federated/privacy results remain unavailable. Hospital manifests contain only revised training row indices, are ignored by Git, and are regenerated with seed 42, alpha 0.5. No raw records are displayed. Existing HTML remains a separate labelled synthetic demo. Legacy partition/baseline commands and outputs are retained separately.
+
+Week 1 runtime verification completed: three revised baselines, seven passing tests and local server HTTP200 health check. For tested Windows/Python3.12 versions use `pip install -r requirements-lock.txt` inside the environment. This is a version snapshot, not a cross-platform guarantee. Flower/FNN training remains Week 2 work.

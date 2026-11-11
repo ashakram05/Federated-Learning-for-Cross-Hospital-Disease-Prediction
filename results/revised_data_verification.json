@@ -1,0 +1,31 @@
+{
+  "cardiovascular": {
+    "source_indices_unique": true,
+    "output_hashes_match": true,
+    "training_scaled_mean_variance_verified": true,
+    "feature_vector_overlap": {
+      "cardiovascular": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      }
+    }
+  },
+  "diabetes": {
+    "source_indices_unique": true,
+    "output_hashes_match": true,
+    "training_scaled_mean_variance_verified": true,
+    "feature_vector_overlap": {
+      "full_": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "reduced_": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      }
+    }
+  }
+}

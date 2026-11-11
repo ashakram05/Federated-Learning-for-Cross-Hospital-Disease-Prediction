@@ -1,0 +1,106 @@
+{
+  "experiment": "diabetes_full_revised_v1_centralized_logistic_regression",
+  "protocol": "revised_v1",
+  "status": "Completed",
+  "target": "Diabetes_binary",
+  "features": [
+    "HighBP",
+    "HighChol",
+    "CholCheck",
+    "BMI",
+    "Smoker",
+    "Stroke",
+    "HeartDiseaseorAttack",
+    "PhysActivity",
+    "Fruits",
+    "Veggies",
+    "HvyAlcoholConsump",
+    "AnyHealthcare",
+    "NoDocbcCost",
+    "GenHlth",
+    "MentHlth",
+    "PhysHlth",
+    "DiffWalk",
+    "Sex",
+    "Age",
+    "Education",
+    "Income"
+  ],
+  "model": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": 0.0,
+    "max_iter": 2000,
+    "n_jobs": null,
+    "penalty": "deprecated",
+    "random_state": 42,
+    "solver": "lbfgs",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "decision_threshold": 0.5,
+  "iterations": [
+    110
+  ],
+  "selection": "Fixed baseline configuration; no validation/test tuning or train+validation refit",
+  "python": "3.12.4",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "script_sha256": "3e810f90d0530985fb828195201964da1612fe2c64ae4ae5a9f1e6b0b9aca12f",
+  "data_sha256": {
+    "train": "ffa597039341e3453a562f0b3062c8c7ef84d1b52de0e48286270b997121b314",
+    "validation": "5be388c12b744e9e8bd407154e66b05e926a8b938128bdc2b691591389cab14b",
+    "test": "cca2c490b5583f3920a22d7ba81becc85d8c1393b68d566332e3fcd652291340"
+  },
+  "split_rows": {
+    "train": 146864,
+    "validation": 36716,
+    "test": 45894
+  },
+  "validation_metrics": {
+    "accuracy": 0.8501198387623924,
+    "precision": 0.5343047965998786,
+    "recall": 0.15669515669515668,
+    "f1": 0.2423241084951122,
+    "roc_auc": 0.8059474136825422,
+    "confusion_matrix_labels_0_1": [
+      [
+        30333,
+        767
+      ],
+      [
+        4736,
+        880
+      ]
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.8517453261864296,
+    "precision": 0.5541016607951686,
+    "recall": 0.15685995156005128,
+    "f1": 0.24450366422385075,
+    "roc_auc": 0.8042410361586304,
+    "confusion_matrix_labels_0_1": [
+      [
+        37989,
+        886
+      ],
+      [
+        5918,
+        1101
+      ]
+    ]
+  },
+  "limitations": [
+    "Public data, simulated hospitals; no clinical or federated validation.",
+    "Different splits from legacy results; not a matched legacy comparison."
+  ]
+}

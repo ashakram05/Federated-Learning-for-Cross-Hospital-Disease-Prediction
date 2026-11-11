@@ -1,0 +1,145 @@
+{
+  "protocol": "revised_v1",
+  "seed": 42,
+  "target_ratios": {
+    "train": 0.64,
+    "validation": 0.16,
+    "test": 0.2
+  },
+  "python": "3.12.4",
+  "script_sha256": "9706871858b5fb491190ae7e986378e652c3ff69adf0fc0c788f8209525ce234",
+  "method": "Largest feature groups first; seeded tie shuffle; minimize normalized squared class-count error",
+  "limitations": [
+    "Content grouping does not establish patient identity or external hospital generalization.",
+    "Shared scaler is fit centrally on simulated training data; not private distributed preprocessing.",
+    "Kaggle version unknown; received raw bytes pinned by SHA-256."
+  ],
+  "datasets": {
+    "cardiovascular": {
+      "source": "data/raw/cardiovascular/cardio_train.csv",
+      "source_sha256": "21a705d23381b0dfd6a6416da701b490744f1fc3b47e9ff3db3968c420ffa10c",
+      "target": "cardio",
+      "cleaning": {
+        "source_rows": 70000,
+        "outliers_removed": 1360,
+        "duplicates_removed": 24
+      },
+      "retained_rows": 68616,
+      "unique_feature_groups": 67592,
+      "group_features": [
+        "age",
+        "gender",
+        "height",
+        "weight",
+        "ap_hi",
+        "ap_lo",
+        "cholesterol",
+        "gluc",
+        "smoke",
+        "alco",
+        "active"
+      ],
+      "group_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "output_sha256": {
+        "data/processed/revised_v1/cardiovascular/train.csv": "c7abd5d16f4b08ee2262a3a1f4d5f57b3360fef2f88ef80e3f16729fab44dd8f",
+        "data/processed/revised_v1/cardiovascular/validation.csv": "15ad574eab65962c79881f87d571abb9683a33e123498cb359f5d1b47f930452",
+        "data/processed/revised_v1/cardiovascular/test.csv": "2c065a5e3a205a1352209cc97da5d731b8e2919fb9476e433b08803db85bfe52"
+      },
+      "splits": {
+        "train": {
+          "rows": 43915,
+          "class_counts": {
+            "0": 22185,
+            "1": 21730
+          }
+        },
+        "validation": {
+          "rows": 10978,
+          "class_counts": {
+            "1": 5432,
+            "0": 5546
+          }
+        },
+        "test": {
+          "rows": 13723,
+          "class_counts": {
+            "0": 6933,
+            "1": 6790
+          }
+        }
+      }
+    },
+    "diabetes": {
+      "source": "data/raw/diabetes/diabetes_binary_health_indicators_BRFSS2015.csv",
+      "source_sha256": "19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0",
+      "target": "Diabetes_binary",
+      "cleaning": {
+        "source_rows": 253680,
+        "duplicates_removed": 24206,
+        "bmi_capped": 805
+      },
+      "retained_rows": 229474,
+      "unique_feature_groups": 195597,
+      "group_features": [
+        "HighBP",
+        "HighChol",
+        "CholCheck",
+        "BMI",
+        "Smoker",
+        "Stroke",
+        "HeartDiseaseorAttack",
+        "PhysActivity",
+        "Fruits",
+        "Veggies",
+        "HvyAlcoholConsump",
+        "AnyHealthcare",
+        "NoDocbcCost",
+        "MentHlth",
+        "Sex",
+        "Age",
+        "Education",
+        "Income"
+      ],
+      "group_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "output_sha256": {
+        "data/processed/revised_v1/diabetes/full_train.csv": "ffa597039341e3453a562f0b3062c8c7ef84d1b52de0e48286270b997121b314",
+        "data/processed/revised_v1/diabetes/full_validation.csv": "5be388c12b744e9e8bd407154e66b05e926a8b938128bdc2b691591389cab14b",
+        "data/processed/revised_v1/diabetes/full_test.csv": "cca2c490b5583f3920a22d7ba81becc85d8c1393b68d566332e3fcd652291340",
+        "data/processed/revised_v1/diabetes/reduced_train.csv": "4c5ed0100d3c25007d3c5b0877935cd21bb42b4d56e01b6e74c5c9400a5277d0",
+        "data/processed/revised_v1/diabetes/reduced_validation.csv": "8ffcb69a6aafecb19c1e1a06c07df86a9cac131e056737c0464cc0e1681c65fe",
+        "data/processed/revised_v1/diabetes/reduced_test.csv": "a9b7ea971b546f8778d2923bb7dfd8eceeb7e0cd6f73fdec5b87802046804358"
+      },
+      "splits": {
+        "train": {
+          "rows": 146864,
+          "class_counts": {
+            "0": 124402,
+            "1": 22462
+          }
+        },
+        "validation": {
+          "rows": 36716,
+          "class_counts": {
+            "0": 31100,
+            "1": 5616
+          }
+        },
+        "test": {
+          "rows": 45894,
+          "class_counts": {
+            "0": 38875,
+            "1": 7019
+          }
+        }
+      }
+    }
+  }
+}

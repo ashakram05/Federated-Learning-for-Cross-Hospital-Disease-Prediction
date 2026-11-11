@@ -1,0 +1,6 @@
+{
+  "server_health": "passed",
+  "http_status": 200,
+  "health_response": "ok",
+  "temporary_server": true
+}

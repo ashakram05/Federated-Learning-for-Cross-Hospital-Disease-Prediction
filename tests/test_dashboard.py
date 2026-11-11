@@ -1,0 +1,60 @@
+"""Exercise actual Streamlit rendering, selections and missing/malformed artifacts."""
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+
+@unittest.skipUnless(importlib.util.find_spec("streamlit"), "Streamlit not installed")
+class DashboardTests(unittest.TestCase):
+    def test_tasks_representations_and_hospitals(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+        self.assertFalse(app.exception)
+        self.assertTrue(app.metric)
+        self.assertGreaterEqual(len(app.table), 3)
+        cardio = json.loads(Path("results/revised_v1/cardiovascular/centralized_baseline.json").read_text())
+        self.assertAlmostEqual(float(app.table[1].value["Value"].iloc[0]), cardio["metrics"]["accuracy"])
+        app.selectbox[0].select("diabetes").run()
+        self.assertFalse(app.exception)
+        app.selectbox[1].select("reduced").run()
+        summary = json.loads(Path("results/revised_partition_summary.json").read_text())
+        for name in "ABC":
+            app.selectbox[2].select(name).run()
+            self.assertFalse(app.exception)
+            self.assertTrue(app.metric)
+            expected = next(c["sample_count"] for c in summary["diabetes"]["clients"] if c["hospital"] == name)
+            self.assertEqual(int(app.metric[0].value.replace(",", "")), expected)
+        self.assertGreaterEqual(len(app.table), 3)
+        reduced = json.loads(Path("results/revised_v1/diabetes/centralized_baseline_reduced.json").read_text())
+        self.assertAlmostEqual(float(app.table[1].value["Value"].iloc[0]), reduced["metrics"]["accuracy"])
+
+    def test_missing_and_malformed_artifact(self):
+        from streamlit.testing.v1 import AppTest
+        original = Path.read_text
+        for malformed in [False, True]:
+            def read(path, *args, **kwargs):
+                if path.name == "revised_partition_summary.json":
+                    if malformed:
+                        return "{bad json"
+                    raise OSError("Test artifact unavailable")
+                return original(path, *args, **kwargs)
+            with patch.object(Path, "read_text", read):
+                app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+                self.assertFalse(app.exception)
+                self.assertTrue(app.error)
+
+    def test_absent_artifact_is_unavailable(self):
+        from streamlit.testing.v1 import AppTest
+        original = Path.exists
+        def exists(path):
+            return False if path.name == "revised_partition_summary.json" else original(path)
+        with patch.object(Path, "exists", exists):
+            app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any("Unavailable:" in item.value for item in app.info))
+
+
+if __name__ == "__main__":
+    unittest.main()

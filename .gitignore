@@ -21,3 +21,9 @@ processed_data/
 # Raw/private source data; processed research CSVs remain tracked
 /data/raw/*
 /data/diabetes/raw/*
+
+# Regenerable row-index manifests (no duplicate patient CSVs)
+/data/federated/**/*_indices.json
+
+# Separate regenerated records, fitted scalers and source-row manifests
+/data/processed/revised_v*/

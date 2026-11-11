@@ -1,0 +1,96 @@
+{
+  "experiment": "cardiovascular_revised_v1_centralized_logistic_regression",
+  "protocol": "revised_v1",
+  "status": "Completed",
+  "target": "cardio",
+  "features": [
+    "age",
+    "gender",
+    "height",
+    "weight",
+    "ap_hi",
+    "ap_lo",
+    "cholesterol",
+    "gluc",
+    "smoke",
+    "alco",
+    "active"
+  ],
+  "model": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": 0.0,
+    "max_iter": 2000,
+    "n_jobs": null,
+    "penalty": "deprecated",
+    "random_state": 42,
+    "solver": "lbfgs",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "decision_threshold": 0.5,
+  "iterations": [
+    20
+  ],
+  "selection": "Fixed baseline configuration; no validation/test tuning or train+validation refit",
+  "python": "3.12.4",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "script_sha256": "3e810f90d0530985fb828195201964da1612fe2c64ae4ae5a9f1e6b0b9aca12f",
+  "data_sha256": {
+    "train": "c7abd5d16f4b08ee2262a3a1f4d5f57b3360fef2f88ef80e3f16729fab44dd8f",
+    "validation": "15ad574eab65962c79881f87d571abb9683a33e123498cb359f5d1b47f930452",
+    "test": "2c065a5e3a205a1352209cc97da5d731b8e2919fb9476e433b08803db85bfe52"
+  },
+  "split_rows": {
+    "train": 43915,
+    "validation": 10978,
+    "test": 13723
+  },
+  "validation_metrics": {
+    "accuracy": 0.7241756239752232,
+    "precision": 0.7530526315789474,
+    "recall": 0.6585051546391752,
+    "f1": 0.7026124533490473,
+    "roc_auc": 0.7901780735176728,
+    "confusion_matrix_labels_0_1": [
+      [
+        4373,
+        1173
+      ],
+      [
+        1855,
+        3577
+      ]
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.7299424324127377,
+    "precision": 0.7618885869565217,
+    "recall": 0.6606774668630339,
+    "f1": 0.7076825997791449,
+    "roc_auc": 0.7962699471291279,
+    "confusion_matrix_labels_0_1": [
+      [
+        5531,
+        1402
+      ],
+      [
+        2304,
+        4486
+      ]
+    ]
+  },
+  "limitations": [
+    "Public data, simulated hospitals; no clinical or federated validation.",
+    "Different splits from legacy results; not a matched legacy comparison."
+  ]
+}

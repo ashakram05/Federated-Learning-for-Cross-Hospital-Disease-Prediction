@@ -1,0 +1,85 @@
+{
+  "cardiovascular": {
+    "status": "Revised v1: verified group-disjoint splits; training only",
+    "seed": 42,
+    "alpha": 0.5,
+    "method": "Classwise normalized Gamma draws (Dirichlet), shuffled rows, cumulative floor allocation",
+    "python": "3.12.4",
+    "source_sha256": {
+      "data/processed/revised_v1/cardiovascular/train.csv": "c7abd5d16f4b08ee2262a3a1f4d5f57b3360fef2f88ef80e3f16729fab44dd8f"
+    },
+    "target": "cardio",
+    "index_definition": "Zero-based training CSV data row, excluding header",
+    "clients": [
+      {
+        "hospital": "A",
+        "sample_count": 10881,
+        "class_counts": {
+          "0": 10859,
+          "1": 22
+        },
+        "manifest": "data/federated/revised_v1/cardiovascular/hospital_A_indices.json"
+      },
+      {
+        "hospital": "B",
+        "sample_count": 11908,
+        "class_counts": {
+          "0": 11239,
+          "1": 669
+        },
+        "manifest": "data/federated/revised_v1/cardiovascular/hospital_B_indices.json"
+      },
+      {
+        "hospital": "C",
+        "sample_count": 21126,
+        "class_counts": {
+          "1": 21039,
+          "0": 87
+        },
+        "manifest": "data/federated/revised_v1/cardiovascular/hospital_C_indices.json"
+      }
+    ]
+  },
+  "diabetes": {
+    "status": "Revised v1: verified group-disjoint splits; training only",
+    "seed": 42,
+    "alpha": 0.5,
+    "method": "Classwise normalized Gamma draws (Dirichlet), shuffled rows, cumulative floor allocation",
+    "python": "3.12.4",
+    "source_sha256": {
+      "data/processed/revised_v1/diabetes/full_train.csv": "ffa597039341e3453a562f0b3062c8c7ef84d1b52de0e48286270b997121b314",
+      "data/processed/revised_v1/diabetes/reduced_train.csv": "4c5ed0100d3c25007d3c5b0877935cd21bb42b4d56e01b6e74c5c9400a5277d0"
+    },
+    "target": "Diabetes_binary",
+    "index_definition": "Zero-based training CSV data row, excluding header",
+    "clients": [
+      {
+        "hospital": "A",
+        "sample_count": 16101,
+        "class_counts": {
+          "0": 5491,
+          "1": 10610
+        },
+        "manifest": "data/federated/revised_v1/diabetes/hospital_A_indices.json"
+      },
+      {
+        "hospital": "B",
+        "sample_count": 106296,
+        "class_counts": {
+          "0": 98739,
+          "1": 7557
+        },
+        "manifest": "data/federated/revised_v1/diabetes/hospital_B_indices.json"
+      },
+      {
+        "hospital": "C",
+        "sample_count": 24467,
+        "class_counts": {
+          "0": 20172,
+          "1": 4295
+        },
+        "manifest": "data/federated/revised_v1/diabetes/hospital_C_indices.json"
+      }
+    ]
+  }
+}
