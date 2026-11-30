@@ -10,14 +10,22 @@ from unittest.mock import patch
 class DashboardTests(unittest.TestCase):
     def test_tasks_representations_and_hospitals(self):
         from streamlit.testing.v1 import AppTest
-        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py"), default_timeout=30).run()
         self.assertFalse(app.exception)
         self.assertTrue(app.metric)
         self.assertGreaterEqual(len(app.table), 3)
         cardio = json.loads(Path("results/revised_v1/cardiovascular/centralized_baseline.json").read_text())
         self.assertAlmostEqual(float(app.table[1].value["Value"].iloc[0]), cardio["metrics"]["accuracy"])
+        rounds = app.table[3].value
+        self.assertEqual(rounds["Round"].tolist(), [1, 2])
+        self.assertEqual(rounds["Hospitals"].tolist(), ["A, B, C"] * 2)
+        self.assertAlmostEqual(rounds["Validation loss"].iloc[-1], 0.69949871301651)
+        self.assertAlmostEqual(rounds["Validation ROC-AUC"].iloc[-1], 0.7081324484151031)
+        self.assertEqual(app.table[4].value["Model"].tolist(),
+                         ["Hospital A only", "Hospital B only", "Hospital C only", "FedAvg round 2"])
         app.selectbox[0].select("diabetes").run()
         self.assertFalse(app.exception)
+        self.assertFalse(any(item.value == "Saved FedAvg simulation" for item in app.subheader))
         app.selectbox[1].select("reduced").run()
         summary = json.loads(Path("results/revised_partition_summary.json").read_text())
         for name in "ABC":
@@ -41,7 +49,7 @@ class DashboardTests(unittest.TestCase):
                     raise OSError("Test artifact unavailable")
                 return original(path, *args, **kwargs)
             with patch.object(Path, "read_text", read):
-                app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+                app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py"), default_timeout=30).run()
                 self.assertFalse(app.exception)
                 self.assertTrue(app.error)
 
@@ -51,7 +59,7 @@ class DashboardTests(unittest.TestCase):
         def exists(path):
             return False if path.name == "revised_partition_summary.json" else original(path)
         with patch.object(Path, "exists", exists):
-            app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py")).run()
+            app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard.py"), default_timeout=30).run()
             self.assertFalse(app.exception)
             self.assertTrue(any("Unavailable:" in item.value for item in app.info))
 

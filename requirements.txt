@@ -5,3 +5,5 @@ matplotlib
 seaborn
 kagglehub
 streamlit
+tensorflow==2.21.0
+flwr==1.28.0

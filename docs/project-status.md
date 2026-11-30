@@ -1,5 +1,42 @@
 # Project status
 
+## Notebook workflow and sequential FedAvg smoke — 19 November 2026
+
+Added `notebooks/02_centralized_fnn.ipynb` and
+`notebooks/03_federated_fnn_smoke.ipynb`, with local/Colab setup instructions in
+`notebooks/README.md`. Both reuse the shared FNN. Colab itself has not been tested.
+Centralized notebook reuses the existing verified training runner.
+
+Executed cardiovascular smoke: all three complete revised hospital partitions,
+two rounds, one local epoch per round, batch 256, seed 42/alpha 0.5. Sequential
+clients reset Adam each round; Flower 1.28.0 FedAvg weights updates by sample count.
+Artifacts: `results/revised_v1/notebook_fedavg_smoke/20261119T134708695132Z/cardiovascular/`.
+Saved model, participation, round validation metrics, hashes and versions. No test
+evaluation, network transport or privacy mechanism. Plot display blocked the
+headless checker after artifact saving; checker now uses Agg. A fresh full
+notebook execution exited successfully and reproduced both round metrics.
+Validation binary cross-entropy decreased from 0.726932 to 0.699499; this short
+run is pipeline evidence, not evidence of competitive predictive performance.
+Nine existing tests pass; `pip check` clean. Dependency snapshot refreshed.
+
+Next: networked Flower orchestration, persisted-round dashboard integration and
+matched local-only comparisons. Earlier statements that no Flower work exists
+are superseded only for this sequential aggregation smoke, not a deployed system.
+
+## Current status — shared FNN and centralized runs complete, 16 November 2026
+
+Shared TensorFlow/Keras FNN and centralized runner implemented in `federated/model.py` and `scripts/train_centralized_fnn.py`. Defaults: 64/32 ReLU, dropout 0.3, Adam 0.001, 20 epochs, batch 256, seed 42; lowest validation-loss checkpoint, fixed threshold 0.5, separate test evaluation. Runs cover cardiovascular and both diabetes representations. Metadata/learning curves are tracked; checkpoints stay local/ignored. Existing output folders are protected.
+
+All three centralized runs completed on CPU with TensorFlow 2.21.0/Keras 3.15.1. Results and learning curves: `results/revised_v1/fnn/{task}/result.json`; reloadable `model.keras` checkpoints remain local/ignored. Full suite: **9 passed, zero skipped**; `pip check` clean. Revised-data verification, saved checkpoint/code hashes, epoch selection, test counts and overwrite refusal verified. A dashboard cold-start timeout was resolved by increasing AppTest's default timeout from 3 to 30 seconds. Installed version snapshot updated in requirements-lock.txt. Earlier Week 1 notes saying FNN is unimplemented are historical and superseded.
+
+| FNN held-out test | Selected epoch | Accuracy | Recall | F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Cardiovascular | 19 | 0.733732 | 0.680265 | 0.716568 | 0.804465 |
+| Diabetes full | 14 | 0.853162 | 0.122525 | 0.203334 | 0.807979 |
+| Diabetes reduced | 19 | 0.849305 | 0.036187 | 0.068427 | 0.791198 |
+
+Diabetes recall/F1 are lower than the matched revised Logistic Regression baselines at threshold 0.5; accuracy is insufficient evidence of improvement. No test-based tuning followed these results. Single-seed results are preliminary. Dashboard still displays Logistic Regression results. Next: three-client Flower/FedAvg smoke run using this shared model, then persisted rounds/dashboard integration and matched local-only comparisons. Flower/local-only/privacy remain unimplemented. Evaluation 1 remains **1 December 2026**.
+
 ## Current status — Week 1 exit criteria met, 11 November 2026
 
 Audit, verified raw intake/revised preparation, three revised hospital partitions per disease, centralized baseline runs and a locally launching dashboard connected to real revised saved outputs are complete. Earlier pending/blocked notes below are historical and superseded. Evaluation 1 remains **1 December 2026**. This is Week 1 prototype preparation, not a completed federated system.

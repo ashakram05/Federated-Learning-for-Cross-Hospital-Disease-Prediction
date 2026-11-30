@@ -1,5 +1,17 @@
 # Weekly log
 
+## 2026-11-16 — Shared FNN and centralized training completed
+
+Added `federated/model.py` common Keras model factory, bounded-thread tf.data batching and inference; `scripts/train_centralized_fnn.py` verified revised-data runner with validation-loss checkpoint selection, protected output paths, local ignored checkpoints, separate held-out evaluation, learning curves and reproducibility metadata. Architecture follows proposal 64/32 ReLU/dropout0.3/Adam0.001; initial centralized budget is fixed at 20 epochs/batch256/seed42, with threshold0.5 and no class weighting or refit. Added model training/weight-exchange/reload/schema tests in tests/test_fnn.py. Added pinned TensorFlow requirement and updated README/protocol/architecture.
+
+Completed saved-data verification (all hashes/indices/scaling checks; zero cross-split feature-vector overlap). First dashboard run hit the existing 3-second AppTest cold-start timeout; changed harness default to 30 seconds. Final `.venv\Scripts\python.exe -m unittest discover -s tests -v`: **9 passed, none skipped**, including FNN learning, identical seeded initialization, parameter exchange, checkpoint reload predictions, schema/nonfinite rejection and all prior tests. Dependency check: no broken requirements. Installed version snapshot updated; local wheel URL normalized to tensorflow==2.21.0 for portability.
+
+Installation recovery: initial pip transfer stalled; two incomplete full-wheel downloads failed SHA-256 verification and were not installed. Downloaded official PyPI wheel in resumable HTTP ranges using a temporary helper under ignored .venv; complete 350945509-byte wheel matched published SHA-256 `27ba0682572b1e50a0db1ee74cfb787eafcfdb1b751bbbf401fed62fe32a92e0`. Installed successfully with TensorFlow2.21.0/Keras3.15.1 and dependencies. Integrity checks remained enabled throughout. No installer/download process remains running.
+
+`.venv\Scripts\python.exe scripts/train_centralized_fnn.py`: all three CPU runs completed, 20 epochs each. Selected validation-loss epochs cardio19/full14/reduced19. Test accuracy/recall/F1/AUC: cardiovascular .733732/.680265/.716568/.804465; diabetes full .853162/.122525/.203334/.807979; reduced .849305/.036187/.068427/.791198. Exact separate validation/test metrics, history, configuration and hashes in `results/revised_v1/fnn/{task}/result.json`; local ignored model.keras checkpoints saved. Diabetes recall/F1 are below revised LR at threshold0.5; no test-based tuning performed. No claim of universal improvement, FL, privacy or clinical validity.
+
+Independent artifact checks passed: history length20, selected epoch equals validation argmin, current code/checkpoint SHA-256 matches metadata, test confusion matrices sum to held-out counts. Repeat command refused existing cardiovascular experiment without training. Syntax compilation and diff whitespace checks pass. Legacy data/results and .vscode preserved. Next: Flower three-client smoke run, actual round persistence/dashboard integration, matched local-only comparison. Dashboard remains connected to LR baseline artifacts.
+
 ## 2026-11-11 — Week 1 revised partition/baseline/dashboard completion
 
 Read existing partition/dashboard/baseline/test code, status, requirements, ignore rules and Git state. Extended scripts/partition_data.py with --revised mode; legacy mode/outputs preserved. Revised mode verifies saved files then generates three training-only manifests with existing seed42/alpha0.5 algorithm. Counts: cardio A/B/C 10881/11908/21126; diabetes 16101/106296/24467. Cardio minorities A=22 positives, B=669 positives, C=87 negatives; preserved draw and documented severe skew.
@@ -70,3 +82,15 @@ Remaining: obtain/pin raw sources, produce approved revised datasets/scalers wit
 ## 2026-11-11 — Correct diabetes replacement verified
 
 Verified selected raw diabetes CSV: 253680 x 22, Diabetes_binary 0=218334/1=35346, 24206 duplicates; zero empty/nonfinite numeric cells. Cardiovascular remains 70000 x 13 with 24 duplicates ignoring id. Ran standard-library CSV schema/count/finite-value/hash checks and asserted expected diabetes dimensions; passed. Updated results/raw_data_audit.json, docs/dataset-sources.md, project-status.md and experiment-protocol.md. git check-ignore confirmed both files excluded. Raw availability blocker resolved; Kaggle versions remain unknown. No processed datasets, baseline results or code changed. Next: implement approved separate grouped train/validation/test preparation with saved training-only scalers, then regenerate partitions and comparable baselines.
+# 19 November 2026 — notebook workflow
+
+Added centralized FNN and sequential three-hospital Flower FedAvg notebooks with
+Colab data-transfer instructions. Cardiovascular two-round/one-local-epoch smoke
+saved model, round participation and validation metrics under
+`results/revised_v1/notebook_fedavg_smoke/20261119T134346065427Z/cardiovascular/`.
+Test untouched. Flower 1.28.0 installed; nine tests pass and pip check clean.
+Colab runtime and networked orchestration remain unverified/unimplemented.
+The initial headless run reached artifact saving then blocked on plot display;
+the checker now selects Agg. A fresh full notebook run exited successfully at
+`results/revised_v1/notebook_fedavg_smoke/20261119T134708695132Z/cardiovascular/`
+and reproduced both round metrics. Notebook cells remain output-free.

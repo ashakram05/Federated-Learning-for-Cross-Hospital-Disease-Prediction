@@ -1,0 +1,111 @@
+{
+  "task": "cardiovascular",
+  "protocol": "revised_v1",
+  "data_sha256": {
+    "train": "c7abd5d16f4b08ee2262a3a1f4d5f57b3360fef2f88ef80e3f16729fab44dd8f",
+    "validation": "15ad574eab65962c79881f87d571abb9683a33e123498cb359f5d1b47f930452"
+  },
+  "validation_rows": 10978,
+  "test_evaluated": false,
+  "seed": 42,
+  "alpha": 0.5,
+  "epochs": 2,
+  "batch_size": 256,
+  "decision_threshold": 0.5,
+  "optimizer_state": "retained across both epochs",
+  "hospitals": [
+    {
+      "hospital": "A",
+      "training_samples": 10881,
+      "class_counts": {
+        "0": 10859,
+        "1": 22
+      },
+      "training_loss": [
+        0.374173641204834,
+        0.047339290380477905
+      ],
+      "validation_metrics": {
+        "accuracy": 0.5051922025869922,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.49993450811979817,
+        "average_precision": 0.5025301043523832,
+        "binary_crossentropy": 2.7372236251831055,
+        "confusion_matrix_labels_0_1": [
+          [
+            5546,
+            0
+          ],
+          [
+            5432,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "hospital": "B",
+      "training_samples": 11908,
+      "class_counts": {
+        "0": 11239,
+        "1": 669
+      },
+      "training_loss": [
+        0.43308624625205994,
+        0.22886453568935394
+      ],
+      "validation_metrics": {
+        "accuracy": 0.5051922025869922,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.6996247610691567,
+        "average_precision": 0.682628038052794,
+        "binary_crossentropy": 1.3540703058242798,
+        "confusion_matrix_labels_0_1": [
+          [
+            5546,
+            0
+          ],
+          [
+            5432,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "hospital": "C",
+      "training_samples": 21126,
+      "class_counts": {
+        "0": 87,
+        "1": 21039
+      },
+      "training_loss": [
+        0.18546390533447266,
+        0.03292868286371231
+      ],
+      "validation_metrics": {
+        "accuracy": 0.49480779741300784,
+        "precision": 0.49480779741300784,
+        "recall": 1.0,
+        "f1": 0.6620353443022547,
+        "roc_auc": 0.6897583744629865,
+        "average_precision": 0.6675140991896191,
+        "binary_crossentropy": 2.9232985973358154,
+        "confusion_matrix_labels_0_1": [
+          [
+            0,
+            5546
+          ],
+          [
+            0,
+            5432
+          ]
+        ]
+      }
+    }
+  ]
+}

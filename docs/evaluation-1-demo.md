@@ -1,6 +1,6 @@
 # Evaluation 1 rehearsal — 1 December 2026
 
-The Week 1 demo now launches with real revised partitions and three saved baseline runs. This is not yet an end-to-end federated demonstration.
+The demo shows revised hospital partitions, saved centralized baselines, and a cardiovascular comparison between local-only models and a two-round sequential FedAvg simulation.
 
 From repository root in PowerShell:
 
@@ -16,7 +16,21 @@ python scripts/partition_data.py --revised
 .\.venv\Scripts\python.exe -m streamlit run dashboard.py
 ```
 
-Select each disease and Hospital A/B/C. Show actual revised training counts and class distributions. Cardiovascular clients have extreme label skew; do not hide this. Switch diabetes representations to inspect revised centralized metrics if available. Explain recall alongside accuracy. Show the central server view: FL/local metrics and communication remain unavailable, privacy not implemented. Explain that the existing synthetic HTML is a separate design prototype.
+Select cardiovascular and walk through the training counts and class distributions for Hospitals A, B, and C. Open **Central server** and show all three hospitals participating in both rounds. Validation loss falls from 0.727 to 0.699 and ROC-AUC rises from 0.535 to 0.708. In the comparison table, Hospitals A and B predict every validation row as negative at threshold 0.5, while Hospital C predicts every row as positive. Discuss recall alongside F1 and ROC-AUC.
+
+Each local model trains for two epochs and retains Adam state. The FedAvg clients train for one epoch per round and reset Adam each round. The comparison uses a shared validation split. The centralized Logistic Regression table reports held-out test metrics. Switch to diabetes to show its centralized baselines. Network transport and privacy mechanisms remain outside the saved simulation.
+
+Suggested narration: “These three simulated hospitals have different class balances. Hospital A has 22 positive examples and Hospital C has 87 negatives. All three contribute to each round of the shared model. Hospital C's local model has perfect recall because it calls every validation case positive. The FedAvg model has higher F1 and lower loss in this preliminary run. We used one seed, a shared validation split, and different optimizer-state handling for the local and federated runs.”
+
+## Longer cardiovascular follow-up
+
+Use 10 rounds with all three clients, one local epoch per round, batch size 256, and seed 42. Select the checkpoint with the lowest validation binary cross-entropy, using the earlier round for ties. The runner reads only training and validation data.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.train_cardiovascular_fedavg --rounds 10 --output results/revised_v1/fedavg/cardiovascular_10_rounds
+```
+
+All three clients participated in all 10 rounds. Round 10 had the lowest validation loss (0.677559) and a validation ROC-AUC of 0.773518. Reloading its checkpoint reproduced the saved metrics. The dashboard walkthrough uses the two-round run because its client training budget matches the local baselines in number of passes over each hospital's data.
 
 Show the revised protocol and zero feature-vector overlap evidence. Content grouping does not establish patient identity or real-hospital generalization. Legacy overlap findings remain relevant to historical results. The UI displays no raw patient rows and loads saved aggregate outputs without running training.
 
@@ -28,4 +42,4 @@ Show the revised protocol and zero feature-vector overlap evidence. Content grou
 - 27–30 November: reproducibility checks, documentation/proposal alignment, presentation and full rehearsal; stabilize rather than add advanced scope.
 - 1 December: Evaluation 1. Reconfirm team owners and supervisor expectations immediately.
 
-Minimum remaining gate: reproducible actual FL run plus dashboard round integration. No privacy experiment or scientific success criterion is satisfied merely by launching this Week 1 dashboard.
+The cardiovascular demo includes saved round history and local-only validation results. Run the dashboard tests and rehearse the walkthrough before Evaluation 1.

@@ -27,3 +27,6 @@ processed_data/
 
 # Separate regenerated records, fitted scalers and source-row manifests
 /data/processed/revised_v*/
+
+# Local model checkpoints; aggregate FNN results remain tracked
+*.keras

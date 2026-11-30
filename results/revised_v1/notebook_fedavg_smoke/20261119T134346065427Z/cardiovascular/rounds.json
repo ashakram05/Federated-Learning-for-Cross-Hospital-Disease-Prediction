@@ -1,0 +1,86 @@
+[
+  {
+    "round": 1,
+    "clients": [
+      {
+        "hospital": "A",
+        "samples": 10881,
+        "loss": 0.37423932552337646,
+        "payload_bytes": 11524
+      },
+      {
+        "hospital": "B",
+        "samples": 11908,
+        "loss": 0.42710134387016296,
+        "payload_bytes": 11524
+      },
+      {
+        "hospital": "C",
+        "samples": 21126,
+        "loss": 0.1876245141029358,
+        "payload_bytes": 11524
+      }
+    ],
+    "validation_metrics": {
+      "accuracy": 0.4930770632173438,
+      "precision": 0.493481031271444,
+      "recall": 0.9267304860088366,
+      "f1": 0.6440222606025715,
+      "roc_auc": 0.5353728350170246,
+      "average_precision": 0.5460818157811838,
+      "binary_crossentropy": 0.7269324660301208,
+      "confusion_matrix_labels_0_1": [
+        [
+          379,
+          5167
+        ],
+        [
+          398,
+          5034
+        ]
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "clients": [
+      {
+        "hospital": "A",
+        "samples": 10881,
+        "loss": 0.32905277609825134,
+        "payload_bytes": 11524
+      },
+      {
+        "hospital": "B",
+        "samples": 11908,
+        "loss": 0.3954106271266937,
+        "payload_bytes": 11524
+      },
+      {
+        "hospital": "C",
+        "samples": 21126,
+        "loss": 0.11209113895893097,
+        "payload_bytes": 11524
+      }
+    ],
+    "validation_metrics": {
+      "accuracy": 0.531790854436145,
+      "precision": 0.5141500290754022,
+      "recall": 0.976620029455081,
+      "f1": 0.6736507936507936,
+      "roc_auc": 0.7081324484151031,
+      "average_precision": 0.6850912915610069,
+      "binary_crossentropy": 0.69949871301651,
+      "confusion_matrix_labels_0_1": [
+        [
+          533,
+          5013
+        ],
+        [
+          127,
+          5305
+        ]
+      ]
+    }
+  }
+]

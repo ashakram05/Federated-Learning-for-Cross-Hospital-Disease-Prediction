@@ -1,5 +1,9 @@
 # Architecture
 
+## Shared FNN and centralized runner — 16 November 2026
+
+Verified revised CSVs -> `scripts/train_centralized_fnn.py` -> `federated/model.py` common Keras factory -> validation-loss checkpoint selection -> separate validation/test metrics. Aggregate results and learning curves are saved under `results/revised_v1/fnn/{task}/result.json`; local ignored `model.keras` checkpoints support reload and later weight exchange. The common factory accepts feature width, so each disease/representation has separate weights with the same hidden architecture. No Flower server/client or local-only training is added by this step. Dashboard continues to show the existing Logistic Regression baseline.
+
 ## Current revised integration — 11 November 2026
 
 `scripts/partition_data.py --revised` verifies revised files, then writes revised-training row manifests under `data/federated/revised_v1/` and `results/revised_partition_summary.json`. Original partition mode/artifacts remain available separately.

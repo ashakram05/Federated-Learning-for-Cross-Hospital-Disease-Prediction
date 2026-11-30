@@ -1,5 +1,17 @@
 # Experiment protocol
 
+## Centralized shared FNN — 16 November 2026
+
+`federated/model.py` defines the common TensorFlow/Keras architecture for future centralized, local-only and Flower clients: input width from the saved feature schema, Dense(64, ReLU), Dropout(0.3), Dense(32, ReLU), Dropout(0.3), Dense(1, sigmoid). Adam learning rate 0.001, binary cross-entropy, seed 42 and deterministic TensorFlow operations. Model weights can be exchanged using Keras get_weights/set_weights; no client/server is implemented here.
+
+`scripts/train_centralized_fnn.py` verifies revised data before fitting. Default experiment: 20 epochs, batch size 256, shuffled training only, no class weights, no extra preprocessing, fixed threshold 0.5. These epoch/batch choices are an initial bounded experiment, not a tuned optimum. Save the checkpoint with lowest validation loss across the 20 epochs; do not refit train+validation. Load and evaluate test only after checkpoint selection. Report accuracy, precision, recall, F1, ROC-AUC, average precision, binary cross-entropy and confusion matrix for validation and test separately. All three representations are run separately; diabetes variants share source assignments.
+
+Outputs under `results/revised_v1/fnn/{cardiovascular,diabetes_full,diabetes_reduced}/`: tracked `result.json` with learning curves, selected epoch, configuration, features, data/code/checkpoint hashes, row counts, versions and runtime; ignored local `model.keras` with optimizer state. Existing experiment folders are refused; use a new `--output` directory for repeat experiments. Seeds/deterministic operations support reproduction on the same software/hardware, not universal bitwise portability. This single-seed centralized experiment does not establish FL, privacy or clinical performance. Future comparisons must explicitly match or report training budgets.
+
+Reference for deterministic execution: https://www.tensorflow.org/api_docs/python/tf/config/experimental/enable_op_determinism
+
+Execution completed 16 November: all three 20-epoch CPU runs; selected epochs cardiovascular19/diabetes-full14/diabetes-reduced19. Exact results under `results/revised_v1/fnn/`; nine tests pass and package check is clean. Diabetes recall/F1 at threshold0.5 are below revised LR; do not tune on these observed test results. These completed FNN runs supersede historical statements below that FNN is not implemented. Flower/local-only/privacy are still pending.
+
 ## Revised hospital/baseline integration — 11 November 2026
 
 Executed successfully: all three revised baselines, seven tests and dashboard live health check. Exact validation/test outputs: results/revised_v1/; dependency snapshot: requirements-lock.txt. No convergence failure. Test accuracy/recall: cardio .729942/.660677, diabetes full .851745/.156860, reduced .849915/.115259. Validation has not selected a threshold/configuration. Displayed centralized metrics and a launching dashboard do not constitute an FL experiment.

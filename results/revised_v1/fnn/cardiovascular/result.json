@@ -1,0 +1,157 @@
+{
+  "experiment": "cardiovascular_revised_v1_centralized_fnn",
+  "status": "Completed",
+  "protocol": "revised_v1",
+  "target": "cardio",
+  "features": [
+    "age",
+    "gender",
+    "height",
+    "weight",
+    "ap_hi",
+    "ap_lo",
+    "cholesterol",
+    "gluc",
+    "smoke",
+    "alco",
+    "active"
+  ],
+  "configuration": {
+    "hidden_units": [
+      64,
+      32
+    ],
+    "activation": "relu",
+    "dropout": 0.3,
+    "output": "sigmoid",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "loss": "binary_crossentropy",
+    "seed": 42,
+    "batch_size": 256,
+    "epochs": 20,
+    "class_weight": null,
+    "shuffle": true
+  },
+  "decision_threshold": 0.5,
+  "parameter_count": 2881,
+  "selection": "Lowest validation loss; no test tuning or train+validation refit",
+  "selected_epoch": 19,
+  "history": {
+    "loss": [
+      0.6032812595367432,
+      0.5680936574935913,
+      0.5632020235061646,
+      0.5608712434768677,
+      0.5578177571296692,
+      0.5562115907669067,
+      0.5551831126213074,
+      0.5545521378517151,
+      0.5543572902679443,
+      0.5520833730697632,
+      0.5524166822433472,
+      0.5523418188095093,
+      0.5516526699066162,
+      0.5507010817527771,
+      0.5505605936050415,
+      0.5508539080619812,
+      0.5499697327613831,
+      0.5497771501541138,
+      0.5499085783958435,
+      0.5496160387992859
+    ],
+    "val_loss": [
+      0.5579062104225159,
+      0.5543054938316345,
+      0.5522214770317078,
+      0.5511826872825623,
+      0.55026775598526,
+      0.5502539873123169,
+      0.5498396158218384,
+      0.5494393706321716,
+      0.5490134358406067,
+      0.5488061308860779,
+      0.5485222339630127,
+      0.5485418438911438,
+      0.5480672717094421,
+      0.5481296181678772,
+      0.5477306246757507,
+      0.5488423109054565,
+      0.5473276376724243,
+      0.5476126074790955,
+      0.5471426844596863,
+      0.5472691655158997
+    ]
+  },
+  "validation_metrics": {
+    "accuracy": 0.7302787392967753,
+    "precision": 0.7540612790458565,
+    "recall": 0.6750736377025037,
+    "f1": 0.7123846527440505,
+    "roc_auc": 0.7971133582456966,
+    "average_precision": 0.7743072594793214,
+    "binary_crossentropy": 0.5471425652503967,
+    "confusion_matrix_labels_0_1": [
+      [
+        4350,
+        1196
+      ],
+      [
+        1765,
+        3667
+      ]
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.7337316913211397,
+    "precision": 0.7569649295313012,
+    "recall": 0.6802650957290133,
+    "f1": 0.7165684145206329,
+    "roc_auc": 0.8044652509279328,
+    "average_precision": 0.7872315785422168,
+    "binary_crossentropy": 0.5400066375732422,
+    "confusion_matrix_labels_0_1": [
+      [
+        5450,
+        1483
+      ],
+      [
+        2171,
+        4619
+      ]
+    ]
+  },
+  "split_rows": {
+    "train": 43915,
+    "validation": 10978,
+    "test": 13723
+  },
+  "data_sha256": {
+    "train": "c7abd5d16f4b08ee2262a3a1f4d5f57b3360fef2f88ef80e3f16729fab44dd8f",
+    "validation": "15ad574eab65962c79881f87d571abb9683a33e123498cb359f5d1b47f930452",
+    "test": "2c065a5e3a205a1352209cc97da5d731b8e2919fb9476e433b08803db85bfe52"
+  },
+  "code_sha256": {
+    "federated/model.py": "dff1d1ee07148cf623824aad658f95f87229928c34ea9f21849125db1e9ab06e",
+    "scripts/train_centralized_fnn.py": "778e26ccc8b4b758cfc02c2bb6a74f6903add709fa12f0429b304ee7abb19a1c"
+  },
+  "checkpoint": "results\\revised_v1\\fnn\\cardiovascular\\model.keras",
+  "checkpoint_sha256": "beaedb034de5cb327876c91f51f02619f8a87fcdf309106705ff732a7a2c80b4",
+  "python": "3.12.4",
+  "versions": {
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1"
+  },
+  "devices": [
+    "/physical_device:CPU:0"
+  ],
+  "elapsed_seconds": 13.076407000000472,
+  "limitations": [
+    "Single-seed centralized experiment; not federated or clinical validation.",
+    "Shared centrally fitted preprocessing; no privacy guarantee.",
+    "Future FL comparisons must document training budget differences."
+  ]
+}
