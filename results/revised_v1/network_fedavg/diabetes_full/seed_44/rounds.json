@@ -1,0 +1,82 @@
+[
+  {
+    "round": 1,
+    "clients": [
+      {
+        "hospital": "A",
+        "samples": 16101,
+        "loss": 0.789079487323761
+      },
+      {
+        "hospital": "B",
+        "samples": 106296,
+        "loss": 0.25054216384887695
+      },
+      {
+        "hospital": "C",
+        "samples": 24467,
+        "loss": 0.4792383313179016
+      }
+    ],
+    "updates_checked": 3,
+    "validation": {
+      "accuracy": 0.8470421614554963,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.7855777504099449,
+      "average_precision": 0.3812688242512924,
+      "binary_crossentropy": 0.36307621002197266,
+      "confusion_matrix_labels_0_1": [
+        [
+          31100,
+          0
+        ],
+        [
+          5616,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "round": 2,
+    "clients": [
+      {
+        "hospital": "A",
+        "samples": 16101,
+        "loss": 0.6755930781364441
+      },
+      {
+        "hospital": "B",
+        "samples": 106296,
+        "loss": 0.228872150182724
+      },
+      {
+        "hospital": "C",
+        "samples": 24467,
+        "loss": 0.4015387296676636
+      }
+    ],
+    "updates_checked": 3,
+    "validation": {
+      "accuracy": 0.8470421614554963,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.7962949279046546,
+      "average_precision": 0.4011223053214968,
+      "binary_crossentropy": 0.3568193316459656,
+      "confusion_matrix_labels_0_1": [
+        [
+          31100,
+          0
+        ],
+        [
+          5616,
+          0
+        ]
+      ]
+    }
+  }
+]

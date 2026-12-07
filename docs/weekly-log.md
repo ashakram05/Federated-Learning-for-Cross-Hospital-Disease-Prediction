@@ -1,5 +1,34 @@
 # Weekly log
 
+## 2026-11-30 — Networked FedAvg and privacy checks
+
+Implemented a localhost Flower server and three separate worker clients.
+Completed nine two-round runs across three tasks and seeds 42, 43, and 44.
+The relays recorded upload and download bytes per hospital. Verified process
+IDs, client participation, manifest counts, and bidirectional byte totals.
+
+Repeated full-feature diabetes seed 42 using TLS. The trusted handshake
+negotiated TLS 1.3 and the default trust check rejected the certificate.
+The TLS and unencrypted runs produced identical validation metrics.
+All 60 fit replies across the ten runs passed the update schema check.
+Added the network results to the dashboard and wrote the
+[research report](research-report.md).
+
+## 2026-11-30 — Matched cardiovascular and diabetes comparisons
+
+Ran `python -m scripts.compare_fnn --output results/revised_v1/matched_fnn`.
+Saved test results for fifteen models across cardiovascular, full diabetes and
+reduced diabetes, including nine hospital-only and three FedAvg models.
+Verified the frozen selections and checkpoint hashes, split hashes, test row
+counts, and all thirty FedAvg rounds. Connected the dashboard to all three
+comparisons and updated the evaluation guide.
+
+Verified local raw bytes against Kaggle version 1 for both datasets and
+cross-checked the binary diabetes labels against the three-class CSV. Revised
+split verification, all nine unit tests, both notebook syntax checks,
+dependency check and Streamlit HTTP 200 health check passed.
+
+
 ## 2026-11-16 — Shared FNN and centralized training completed
 
 Added `federated/model.py` common Keras model factory, bounded-thread tf.data batching and inference; `scripts/train_centralized_fnn.py` verified revised-data runner with validation-loss checkpoint selection, protected output paths, local ignored checkpoints, separate held-out evaluation, learning curves and reproducibility metadata. Architecture follows proposal 64/32 ReLU/dropout0.3/Adam0.001; initial centralized budget is fixed at 20 epochs/batch256/seed42, with threshold0.5 and no class weighting or refit. Added model training/weight-exchange/reload/schema tests in tests/test_fnn.py. Added pinned TensorFlow requirement and updated README/protocol/architecture.

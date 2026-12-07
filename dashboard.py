@@ -7,8 +7,14 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 FEDAVG_RUN = "results/revised_v1/notebook_fedavg_smoke/20261119T134708695132Z/cardiovascular"
 LOCAL_RESULT = "results/revised_v1/local_fnn/cardiovascular/result.json"
+MATCHED_RESULTS = "results/revised_v1/matched_fnn"
+NETWORK_RESULTS = "results/revised_v1/network_fedavg/summary.json"
 VALIDATION_METRICS = {
     "ROC-AUC": "roc_auc", "Recall": "recall", "F1": "f1", "Loss": "binary_crossentropy"
+}
+TEST_METRICS = {
+    "ROC-AUC": "roc_auc", "Average precision": "average_precision",
+    "Precision": "precision", "Recall": "recall", "F1": "f1",
 }
 
 
@@ -29,6 +35,44 @@ def load(relative, expected_type=dict):
 
 def validation_row(label, metrics):
     return {"Model": label, **{name: metrics[key] for name, key in VALIDATION_METRICS.items()}}
+
+
+def show_matched_results(task):
+    st.subheader("Held-out neural network comparison")
+    report = load(f"{MATCHED_RESULTS}/{task}/result.json")
+    if report is None:
+        return
+    try:
+        labels = {"centralized": "Centralized FNN", "fedavg": "FedAvg",
+                  **{f"hospital_{name}": f"Hospital {name} only" for name in "ABC"}}
+        if report["task"] != task:
+            raise ValueError("Result task does not match selection")
+        rows = []
+        for name, label in labels.items():
+            entry = report["models"][name]
+            rows.append({"Model": label, "Threshold": entry["threshold"],
+                         **{title: entry["test"][key] for title, key in TEST_METRICS.items()}})
+        st.caption(f"Shared test split with {report['test_rows']:,} rows. "
+                   f"Up to {report['max_passes_per_training_row']} passes over each training row. "
+                   "Checkpoints and diabetes thresholds were selected on validation data.")
+        st.table(rows)
+    except (KeyError, TypeError, ValueError) as error:
+        st.error(f"Invalid held-out comparison: {error}")
+        return
+    with st.expander("FedAvg rounds and participation"):
+        rounds = load(f"{MATCHED_RESULTS}/{task}/fedavg/rounds.json", list)
+        if rounds:
+            try:
+                st.table([
+                    {"Round": entry["round"],
+                     "Hospitals": ", ".join(client["hospital"] for client in entry["clients"]),
+                     "Validation loss": entry["validation_metrics"]["binary_crossentropy"],
+                     "Uploaded array bytes": sum(client["payload_bytes"] for client in entry["clients"])}
+                    for entry in rounds
+                ])
+                st.caption("Uploaded array sizes are measured in the sequential simulation before serialization.")
+            except (KeyError, TypeError) as error:
+                st.error(f"Invalid round history: {error}")
 
 
 def show_cardiovascular_results():
@@ -72,6 +116,29 @@ def show_cardiovascular_results():
     st.table(comparison)
 
 
+def show_network_results(task):
+    if not (ROOT / NETWORK_RESULTS).exists():
+        return
+    summary = load(NETWORK_RESULTS)
+    if not summary:
+        return
+    task_results = summary.get("tasks", {}).get(task)
+    if not task_results:
+        return
+    with st.expander("Networked FedAvg and measured traffic"):
+        try:
+            rows = [
+                {"Seed": seed, "Validation ROC-AUC": auc, "TCP payload bytes": size}
+                for seed, auc, size in zip(summary["seeds"], task_results["roc_auc"]["values"],
+                                           task_results["tcp_payload_bytes"], strict=True)
+            ]
+            st.caption(f"{summary['rounds']} rounds per seed over localhost gRPC. "
+                       "TCP payload includes HTTP/2 and gRPC framing.")
+            st.table(rows)
+        except (KeyError, TypeError, ValueError) as error:
+            st.error(f"Invalid network results: {error}")
+
+
 st.set_page_config(page_title="Cross-hospital FYP", layout="wide")
 st.title("Cross-hospital disease prediction")
 st.caption("Academic prototype · simulated hospitals · public datasets · no clinical validation")
@@ -91,10 +158,7 @@ with hospital_view:
         if min(client["class_counts"].values()) / client["sample_count"] < 0.01:
             st.warning("Extreme class imbalance: fewer than 1% of this hospital's training records belong to its minority class.")
         st.caption(f"Dirichlet alpha={info['alpha']} · seed={info['seed']} · training indices only")
-    if disease == "cardiovascular":
-        st.write("See Central server for local validation results and FedAvg participation.")
-    else:
-        st.write("Local training and federated results are unavailable for diabetes.")
+    st.write("See Central server for the hospital-local and FedAvg test comparison.")
 with server_view:
     st.subheader("Global model")
     suffix = f"_{representation}" if representation else ""
@@ -106,7 +170,10 @@ with server_view:
         st.table([{"Metric": key, "Value": metrics[key]} for key in ["accuracy", "precision", "recall", "f1", "roc_auc"]])
         st.write("Confusion matrix: rows=true, columns=predicted; class order [0, 1]")
         st.table(metrics["confusion_matrix_labels_0_1"])
+    show_matched_results(f"{disease}{suffix}")
+    show_network_results(f"{disease}{suffix}")
     if disease == "cardiovascular":
         show_cardiovascular_results()
     st.subheader("Privacy")
-    st.write("Not implemented. Federated learning alone does not guarantee privacy.")
+    st.write("The network study checks which fields clients send and tests TLS on localhost. "
+             "The server receives individual model updates. See the research report for the privacy assessment.")

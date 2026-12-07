@@ -1,4 +1,37 @@
 # Project status
+## Held-out comparisons and dataset verification, 30 November 2026
+
+Completed centralized, hospital-local, and sequential Flower FedAvg FNN
+comparisons for cardiovascular disease and both diabetes representations.
+Each result contains a shared held-out test comparison with five models,
+validation-selected checkpoints, and validation-selected thresholds for
+diabetes. The dashboard now presents all three comparisons and their
+round histories. The earlier cardiovascular-only smoke run remains available.
+
+Version 1 of both Kaggle releases matched the audited local files by SHA-256.
+The bundled diabetes CSVs verify that prediabetes belongs to binary class 0.
+The revised split verification passed again for all representations.
+See [dataset sources](dataset-sources.md) and the [comparison protocol](experiment-protocol.md).
+
+
+| Task | Centralized test ROC-AUC / F1 | FedAvg test ROC-AUC / F1 |
+| --- | --- | --- |
+| [Cardiovascular](../results/revised_v1/matched_fnn/cardiovascular/result.json) | 0.804 / 0.719 | 0.782 / 0.714 |
+| [Diabetes, full](../results/revised_v1/matched_fnn/diabetes_full/result.json) | 0.806 / 0.463 | 0.804 / 0.463 |
+| [Diabetes, reduced](../results/revised_v1/matched_fnn/diabetes_reduced/result.json) | 0.790 / 0.443 | 0.783 / 0.438 |
+
+FedAvg held-out recall for diabetes was 0.618 with full features and 0.635
+with reduced features. Precision was 0.370 and 0.334, respectively.
+At the default threshold, full-feature FedAvg validation recall was 0.001 and
+reduced-feature validation recall was 0.000. Validation-based threshold
+selection raised these to 0.619 and 0.639 in these runs.
+
+The separate network study repeats the FedAvg validation experiment with
+three seeds and measures TCP payload traffic from three hospital processes.
+It also checks transport privacy with server-authenticated TLS. The dashboard
+shows the measured counts and the [research report](research-report.md) records
+methods, results, and remaining limits.
+
 
 ## Notebook workflow and sequential FedAvg smoke — 19 November 2026
 

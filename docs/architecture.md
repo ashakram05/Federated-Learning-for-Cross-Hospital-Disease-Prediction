@@ -1,5 +1,30 @@
 # Architecture
 
+## Measured network federation
+
+The orchestrator materializes three temporary client CSVs using the revised
+training manifests. It launches one Flower server and three independently
+running clients. The server reads the revised validation CSV. Clients read
+their assigned partition and return model weights plus sample count,
+hospital identifier, and training loss. Sample-weighted FedAvg aggregates the
+three updates and the server evaluates the new global model.
+
+Each client's gRPC connection goes through a dedicated localhost TCP relay.
+The relay totals bytes in each direction and persists only byte counts.
+The measured stream contains application data and protocol framing above TCP.
+The optional TLS mode passes encrypted bytes through the same relay. Workers,
+temporary client files, and the optional ephemeral certificate are cleaned up
+when the run ends.
+
+## Matched held-out comparison, 30 November 2026
+
+`scripts/compare_fnn.py` reuses the shared model, verified training partition
+summary, and sequential Flower FedAvg runner for each task. It saves
+validation selections before evaluating the same test split across models.
+The Streamlit server tab reads the resulting aggregate metrics and round
+history for the selected task. Checkpoints and row-level data stay local.
+
+
 ## Shared FNN and centralized runner — 16 November 2026
 
 Verified revised CSVs -> `scripts/train_centralized_fnn.py` -> `federated/model.py` common Keras factory -> validation-loss checkpoint selection -> separate validation/test metrics. Aggregate results and learning curves are saved under `results/revised_v1/fnn/{task}/result.json`; local ignored `model.keras` checkpoints support reload and later weight exchange. The common factory accepts feature width, so each disease/representation has separate weights with the same hidden architecture. No Flower server/client or local-only training is added by this step. Dashboard continues to show the existing Logistic Regression baseline.

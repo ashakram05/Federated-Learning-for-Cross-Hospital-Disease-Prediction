@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.train_centralized_fnn import digest, evaluate, load_split
+from scripts.train_centralized_fnn import TASKS, digest, evaluate, load_split
 from federated.model import build_model, dataset
 import numpy as np
 import tensorflow as tf
@@ -14,14 +14,19 @@ from scripts.partition_data import partition
 
 
 def load_cardiovascular_clients():
-    root = Path("data/processed/revised_v1/cardiovascular")
-    train, validation = root / "train.csv", root / "validation.csv"
-    summary = json.loads(Path("results/revised_partition_summary.json").read_text())["cardiovascular"]
+    return load_clients("cardiovascular")
+
+
+def load_clients(task):
+    disease, prefix, target = TASKS[task]
+    root = Path("data/processed/revised_v1") / disease
+    train, validation = root / f"{prefix}train.csv", root / f"{prefix}validation.csv"
+    summary = json.loads(Path("results/revised_partition_summary.json").read_text())[disease]
     hashes = {"train": digest(train), "validation": digest(validation)}
     if hashes["train"] != summary["source_sha256"][train.as_posix()]:
         raise ValueError("Training CSV differs from the saved partition source")
-    x, y, features = load_split(train, "cardio")
-    vx, vy, _ = load_split(validation, "cardio", features)
+    x, y, features = load_split(train, target)
+    vx, vy, _ = load_split(validation, target, features)
     clients = partition([str(int(label)) for label in y], seed=42, alpha=0.5)
     if sorted(i for ids in clients for i in ids) != list(range(len(y))):
         raise ValueError("Hospital partitions do not cover training rows exactly once")

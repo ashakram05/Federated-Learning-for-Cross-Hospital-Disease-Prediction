@@ -1,4 +1,4 @@
-# Federated Learning for Cross-Hospital Disease Prediction
+﻿# Federated Learning for Cross-Hospital Disease Prediction
 
 This final-year research project compares centralized, hospital-local, and
 federated models for disease prediction using public datasets. Three simulated
@@ -24,19 +24,17 @@ diabetes feature sets use the same records and split assignments.
 | [Diabetes, full features](results/revised_v1/fnn/diabetes_full/result.json) | 0.808 | 0.123 |
 | [Diabetes, reduced features](results/revised_v1/fnn/diabetes_reduced/result.json) | 0.791 | 0.036 |
 
-For cardiovascular disease, the shared Keras FNN also runs independently at
-each simulated hospital and with Flower FedAvg. The saved 10-round FedAvg
-simulation trained three clients sequentially with one local epoch per round.
-Round 10 had the lowest validation loss and achieved validation ROC-AUC of
-0.774 and recall of 0.932. The local-only and FedAvg runs used the common
-validation split. [Local FNN results](results/revised_v1/local_fnn/cardiovascular/result.json)
-and [FedAvg results](results/revised_v1/fedavg/cardiovascular_10_rounds/result.json)
-include configuration and metrics, with client participation and raw uploaded
-model-array sizes in the [round history](results/revised_v1/fedavg/cardiovascular_10_rounds/rounds.json).
+The matched comparison trains centralized, hospital-local, and Flower FedAvg
+neural networks for all three task representations. Models share the same
+architecture, train/validation/test splits, and maximum of ten passes over
+each training row. The run freezes checkpoints and diabetes thresholds on
+validation data before evaluating the shared held-out test split. The
+dashboard shows test metrics and FedAvg round history. See the
+[comparison protocol](docs/experiment-protocol.md#matched-fnn-comparison-30-november-2026).
 
-These are preliminary single-seed experiments. Next steps include matched
-held-out comparisons across training modes, networked client/server runs, and
-privacy evaluation.
+The held-out comparison uses one training seed. The separate networked study
+measures localhost traffic across three training seeds and includes a TLS
+privacy check. See the [research report](docs/research-report.md).
 
 ## Run locally
 
@@ -76,7 +74,7 @@ FNN outputs to fresh paths. The logistic regression command refreshes the saved 
 & $python scripts/revised_baselines.py
 & $python scripts/train_centralized_fnn.py --output results/revised_v1/fnn_rerun
 & $python scripts/train_local_fnn.py --output results/revised_v1/local_fnn_rerun/cardiovascular/result.json
-& $python scripts/train_cardiovascular_fedavg.py --rounds 10 --output results/revised_v1/fedavg/cardiovascular_rerun
+& $python -m scripts.compare_fnn --output results/revised_v1/matched_fnn_rerun
 ```
 
 For Jupyter or Colab, start with the

@@ -1,5 +1,49 @@
 # Experiment protocol
 
+## Networked validation and transport measurement
+
+Use the revised v1 partitions and keep their assignments fixed. Run training
+seeds 42, 43, and 44 independently for each task. Each run has two Flower
+FedAvg rounds, three participating clients, one local epoch per round, and a
+batch size of 256. Seed changes affect initialization, dropout, and training
+shuffle. Clients reset Adam each round. Report mean and sample standard
+deviation of the final-round validation metrics across seeds. This network
+experiment uses validation data for scoring. The separate matched experiment
+reports held-out test results.
+
+Per-client TCP relays count each forwarded byte once in each direction from
+connect to disconnect. Counts include connection setup, gRPC, HTTP/2, and
+TLS records when enabled. TCP/IP headers, acknowledgments, retransmissions,
+and timing on real hospital links are outside the measurement. The TLS
+verification probes connect directly and are outside the per-client counts.
+
+## Matched FNN comparison, 30 November 2026
+
+The revised cardiovascular, diabetes full, and diabetes reduced splits use
+version 1 Kaggle inputs verified by exact SHA-256 match. The
+[dataset-source notes](dataset-sources.md) show the diabetes label crosswalk.
+Binary class 1 is the survey-derived diabetes category. Prediabetes maps to 0.
+
+Run `python -m scripts.compare_fnn --output results/revised_v1/matched_fnn_rerun`
+from the repository root. For each task, train the shared FNN centrally, at
+each of the three hospitals separately, and with sample-weighted Flower
+FedAvg. Seed 42, batch size 256, and a maximum of ten passes per training
+record are shared across modes. The global run uses ten rounds with one
+local epoch and resets Adam per client per round. Centralized and local
+models retain optimizer state. Model selection uses the lowest validation
+cross-entropy, with the earliest step winning ties.
+
+Cardiovascular uses threshold 0.5. For each diabetes model, evaluate the
+default threshold on validation and choose the threshold that maximizes
+validation F1, favoring the higher threshold in a tie. Save the checkpoint
+hashes and thresholds to selection.json before loading the common held-out
+test split. Report test ROC-AUC, average precision, precision, recall, F1,
+accuracy, loss, and confusion matrix. Prior centralized experiments used a
+longer budget and remain separate. This comparison is single-seed and all
+clients run sequentially on one machine. Reported bytes are model-array
+uploads before serialization.
+
+
 ## Centralized shared FNN — 16 November 2026
 
 `federated/model.py` defines the common TensorFlow/Keras architecture for future centralized, local-only and Flower clients: input width from the saved feature schema, Dense(64, ReLU), Dropout(0.3), Dense(32, ReLU), Dropout(0.3), Dense(1, sigmoid). Adam learning rate 0.001, binary cross-entropy, seed 42 and deterministic TensorFlow operations. Model weights can be exchanged using Keras get_weights/set_weights; no client/server is implemented here.

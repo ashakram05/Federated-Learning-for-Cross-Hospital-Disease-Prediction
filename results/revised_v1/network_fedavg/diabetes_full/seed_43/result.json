@@ -1,0 +1,73 @@
+{
+  "task": "diabetes_full",
+  "seed": 43,
+  "rounds": 2,
+  "data_sha256": {
+    "train": "ffa597039341e3453a562f0b3062c8c7ef84d1b52de0e48286270b997121b314",
+    "validation": "5be388c12b744e9e8bd407154e66b05e926a8b938128bdc2b691591389cab14b"
+  },
+  "worker_pids": {
+    "server": 7680,
+    "A": 12200,
+    "B": 23596,
+    "C": 4488
+  },
+  "training_rows": {
+    "A": 16101,
+    "B": 106296,
+    "C": 24467
+  },
+  "traffic": {
+    "A": {
+      "upload_bytes": 30423,
+      "download_bytes": 30244
+    },
+    "B": {
+      "upload_bytes": 30399,
+      "download_bytes": 30244
+    },
+    "C": {
+      "upload_bytes": 30425,
+      "download_bytes": 30244
+    }
+  },
+  "total_tcp_payload_bytes": 181979,
+  "measurement": "Bytes forwarded once per direction per client connection, including HTTP/2 and gRPC framing",
+  "uplink_audit": {
+    "fit_replies_checked": 6,
+    "fields": [
+      "model weights",
+      "training sample count",
+      "hospital ID",
+      "training loss"
+    ],
+    "weight_shapes_dtypes_and_finite_values_checked": true
+  },
+  "versions": {
+    "flwr": "1.28.0",
+    "grpcio": "1.85.1",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1"
+  },
+  "elapsed_seconds": 26.84,
+  "final_validation": {
+    "accuracy": 0.8470421614554963,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.796825941155724,
+    "average_precision": 0.39984777862265186,
+    "binary_crossentropy": 0.35441961884498596,
+    "confusion_matrix_labels_0_1": [
+      [
+        31100,
+        0
+      ],
+      [
+        5616,
+        0
+      ]
+    ]
+  },
+  "test_evaluated": false
+}

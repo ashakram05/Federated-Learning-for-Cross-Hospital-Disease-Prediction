@@ -1,0 +1,73 @@
+{
+  "task": "cardiovascular",
+  "seed": 43,
+  "rounds": 2,
+  "data_sha256": {
+    "train": "c7abd5d16f4b08ee2262a3a1f4d5f57b3360fef2f88ef80e3f16729fab44dd8f",
+    "validation": "15ad574eab65962c79881f87d571abb9683a33e123498cb359f5d1b47f930452"
+  },
+  "worker_pids": {
+    "server": 11868,
+    "A": 26648,
+    "B": 26680,
+    "C": 16884
+  },
+  "training_rows": {
+    "A": 10881,
+    "B": 11908,
+    "C": 21126
+  },
+  "traffic": {
+    "A": {
+      "upload_bytes": 25304,
+      "download_bytes": 25124
+    },
+    "B": {
+      "upload_bytes": 25304,
+      "download_bytes": 25124
+    },
+    "C": {
+      "upload_bytes": 25306,
+      "download_bytes": 25124
+    }
+  },
+  "total_tcp_payload_bytes": 151286,
+  "measurement": "Bytes forwarded once per direction per client connection, including HTTP/2 and gRPC framing",
+  "uplink_audit": {
+    "fit_replies_checked": 6,
+    "fields": [
+      "model weights",
+      "training sample count",
+      "hospital ID",
+      "training loss"
+    ],
+    "weight_shapes_dtypes_and_finite_values_checked": true
+  },
+  "versions": {
+    "flwr": "1.28.0",
+    "grpcio": "1.85.1",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1"
+  },
+  "elapsed_seconds": 24.39,
+  "final_validation": {
+    "accuracy": 0.5579340499180179,
+    "precision": 0.5292099687216224,
+    "recall": 0.9655743740795287,
+    "f1": 0.6836994068956528,
+    "roc_auc": 0.733585454389503,
+    "average_precision": 0.7124915736188593,
+    "binary_crossentropy": 0.678573727607727,
+    "confusion_matrix_labels_0_1": [
+      [
+        880,
+        4666
+      ],
+      [
+        187,
+        5245
+      ]
+    ]
+  },
+  "test_evaluated": false
+}

@@ -40,11 +40,11 @@ def load_split(path, target, features=None):
     return x, y, columns
 
 
-def evaluate(model, x, y):
+def evaluate(model, x, y, threshold=0.5):
     p = probabilities(model, x)
     if not np.isfinite(p).all():
         raise ValueError("Nonfinite predictions")
-    predicted = (p >= 0.5).astype(int)
+    predicted = (p >= threshold).astype(int)
     return {"accuracy": float(accuracy_score(y, predicted)),
             "precision": float(precision_score(y, predicted, zero_division=0)),
             "recall": float(recall_score(y, predicted, zero_division=0)),
