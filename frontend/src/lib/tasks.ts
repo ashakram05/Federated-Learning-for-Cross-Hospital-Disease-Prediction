@@ -18,17 +18,18 @@ export interface Task {
   fnnPath: string;
 }
 
-// Class names follow the project's own implementation (preprocessing notebooks
-// and baseline scripts). Values are the original binary targets, unremapped.
+// Class names follow the project's own implementation and the 30 November 2026
+// label check in docs/dataset-sources.md. Values are the original binary
+// targets, unremapped.
 const CARDIO_CLASSES = { 0: "No cardiovascular disease", 1: "Cardiovascular disease" };
-const DIABETES_CLASSES = { 0: "No diabetes", 1: "Diabetes" };
+const DIABETES_CLASSES = { 0: "No diabetes or prediabetes", 1: "Diabetes" };
 const DIABETES_DATASET = "Diabetes Health Indicators, BRFSS 2015 (Alex Teboul; Kaggle alexteboul/diabetes-health-indicators-dataset)";
 const VERSION_NOTE = (date: string) =>
-  `Kaggle lists one version only (version 1, initial release, ${date}). The download date and version were not recorded, so the local file is pinned by SHA-256 but not yet matched to that release.`;
+  `Kaggle version 1 (initial release, ${date}), the only published version. Verified 30 November 2026: the version 1 archive matched the local file byte for byte by SHA-256. The local download date is unknown.`;
 const DIABETES_LABEL_NOTE =
-  `Diabetes_binary is used exactly as distributed. The Kaggle description says "0 is for no diabetes, and 1 is for prediabetes or diabetes" and does not say where pregnancy-only diabetes falls. The project has not verified either point against the data or the author's recoding notebook.`;
+  `Diabetes_binary is used exactly as distributed, with no remapping. Verified 30 November 2026 by comparing the version 1 binary and three-class files row for row: class 0 holds no diabetes or pregnancy-only diabetes (213,703 rows) and all prediabetes (4,631 rows); class 1 holds diabetes only (35,346 rows). The Kaggle description says class 1 includes prediabetes, which the files contradict; the project follows the files.`;
 const CARDIO_LABEL_NOTE =
-  'The Kaggle description calls cardio "Presence or absence of cardiovascular disease" without stating the 0/1 coding. The project treats 1 as disease present; this is not yet verified against the original data dictionary.';
+  'The Kaggle description calls cardio "Presence or absence of cardiovascular disease" without stating the 0/1 coding. The project treats 1 as disease present; this is still to be confirmed against the original data dictionary.';
 
 export const TASKS: Record<TaskId, Task> = {
   cardiovascular: {

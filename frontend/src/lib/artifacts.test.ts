@@ -18,10 +18,11 @@ import {
   parsePartitionSummary,
   parseRounds,
   parseRunResult,
+  parseSelection,
   seedSeries,
 } from "./parse";
 import { listRuns, pickRun, PRELIM_RUN_ID } from "./runs";
-import { LOCAL_FNN_PATH, PARTITION_PATH, TASKS, TASK_IDS } from "./tasks";
+import { LOCAL_FNN_PATH, matchedPath, NETWORK_SUMMARY_PATH, PARTITION_PATH, TASKS, TASK_IDS, TLS_RESULT_PATH } from "./tasks";
 
 const RESULTS = resolve(dirname(fileURLToPath(import.meta.url)), "../../../results");
 const raw = (p: string) => JSON.parse(readFileSync(resolve(RESULTS, p), "utf8").replace(/^﻿/, ""));
@@ -73,6 +74,67 @@ describe("real artifacts", () => {
     const r = parseRunResult(raw("revised_v1/fedavg/cardiovascular_10_rounds/result.json"));
     expect(r.selected_round).toBe(10);
     expect(r.history).toHaveLength(10);
+  });
+});
+
+describe("matched, network and TLS artifacts", () => {
+  it("matched comparison reads every model's test metrics for each task", () => {
+    for (const t of TASK_IDS) {
+      const src = raw(matchedPath(t));
+      const m = parseMatched(src);
+      expect(m.task).toBe(t);
+      expect(m.test_rows).toBe(src.test_rows);
+      expect(m.models.fedavg!.test!.roc_auc).toBe(src.models.fedavg.test.roc_auc);
+      expect(m.models.centralized!.threshold).toBe(src.models.centralized.threshold);
+    }
+  });
+
+  it("selection gives the FedAvg selected round and comparison threshold, agreeing with the run record", () => {
+    for (const t of TASK_IDS) {
+      const src = raw(`revised_v1/matched_fnn/${t}/selection.json`);
+      const sel = parseSelection(src);
+      const run = parseRunResult(raw(`revised_v1/matched_fnn/${t}/fedavg/result.json`));
+      expect(sel.selected_round).toBe(src.models.fedavg.selected_step);
+      expect(sel.selected_round).toBe(run.selected_round);
+      expect(sel.comparison_threshold).toBe(src.models.fedavg.threshold);
+      expect(sel.criterion).toBe(src.checkpoint_rule);
+    }
+  });
+
+  it("network rounds read the validation metrics and results read traffic as recorded", () => {
+    const dir = "revised_v1/network_fedavg/cardiovascular/seed_42";
+    const rSrc = raw(`${dir}/result.json`);
+    const rounds = parseRounds(raw(`${dir}/rounds.json`));
+    expect(rounds[0].validation!.roc_auc).toBe(raw(`${dir}/rounds.json`)[0].validation.roc_auc);
+    const r = parseRunResult(rSrc);
+    expect(r.configured_rounds).toBe(rSrc.rounds);
+    expect(r.total_tcp_payload_bytes).toBe(rSrc.total_tcp_payload_bytes);
+    expect(r.traffic!.map((x) => x.upload)).toEqual(["A", "B", "C"].map((h) => rSrc.traffic[h].upload_bytes));
+    expect(r.training_rows).toEqual(rSrc.training_rows);
+    expect(r.validation!.roc_auc).toBe(rSrc.final_validation.roc_auc);
+  });
+
+  it("network summary keeps recorded per-seed values and leaves unrecorded mean/SD null", () => {
+    const src = raw(NETWORK_SUMMARY_PATH);
+    const s = parseNetworkSummary(src);
+    expect(s.rounds).toBe(src.rounds);
+    const auc = seedSeries(s, s.tasks.cardiovascular, "roc_auc")!;
+    expect(auc.values).toEqual(src.tasks.cardiovascular.roc_auc.values);
+    expect(auc.mean).toBe(src.tasks.cardiovascular.roc_auc.mean);
+    const bytes = seedSeries(s, s.tasks.cardiovascular, "tcp_payload_bytes")!;
+    expect(bytes.values).toEqual(src.tasks.cardiovascular.tcp_payload_bytes);
+    expect(bytes.mean).toBeNull();
+  });
+
+  it("TLS result exposes the recorded TLS checks", () => {
+    const src = raw(TLS_RESULT_PATH);
+    const r = parseRunResult(src);
+    expect(r.transport).toBe(src.transport_security);
+    expect(r.tls).toEqual({
+      version: src.tls_validation.version,
+      server_identity: src.tls_validation.verified_server_identity,
+      untrusted_rejected: src.tls_validation.untrusted_certificate_rejected,
+    });
   });
 });
 
