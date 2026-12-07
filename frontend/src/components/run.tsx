@@ -1,3 +1,4 @@
+import type React from "react";
 import { useArtifact, type Loaded } from "../lib/artifacts";
 import { fmtBytes, fmtInt } from "../lib/format";
 import { parseRounds, parseRunResult, parseSelection, type Round, type RunResult, type Selection } from "../lib/parse";
@@ -30,6 +31,14 @@ export function useRun(run: RunDef | null): Loaded<RunData> | null {
     return { status: "invalid", path: run.resultPath, error: `run records task "${result.data.task}" but was listed under "${run.task}"` };
   }
   if (selection?.status === "loading") return { status: "loading", path: run.selectionPath ?? run.resultPath };
+  const selRound = selection?.status === "ok" ? selection.data.selected_round : null;
+  if (selRound !== null && result.data.selected_round !== null && selRound !== result.data.selected_round) {
+    return {
+      status: "invalid",
+      path: run.selectionPath ?? run.resultPath,
+      error: `the selection file records round ${selRound} but the run record says round ${result.data.selected_round}, so neither is shown`,
+    };
+  }
   return {
     status: "ok",
     path: run.resultPath,
@@ -67,7 +76,8 @@ export function RunSummary({ run, d }: { run: RunDef; d: RunData }) {
       <div className="badge-row">
         <Badge kind="saved" />
         {run.kind === "preliminary" && <Badge kind="prelim" />}
-        {r.status === "Completed" ? <Badge kind="ok" /> : <Badge kind="warning">Status: {r.status ?? "not recorded"}</Badge>}
+        {r.status === "Completed" && <Badge kind="ok" />}
+        {r.status !== null && r.status !== "Completed" && <Badge kind="warning">Status: {r.status}</Badge>}
       </div>
       <KeyValues
         items={[
@@ -80,13 +90,24 @@ export function RunSummary({ run, d }: { run: RunDef; d: RunData }) {
           ["Local epochs per round", r.local_epochs ?? <span className="na">Unavailable</span>],
           ["Batch size", r.batch_size ?? <span className="na">Unavailable</span>],
           ["Optimizer state", r.optimizer_state ?? <span className="na">Unavailable</span>],
-          ["Decision threshold", <Val v={r.threshold} digits={2} />],
+          ["Decision threshold (round history)", <Val v={r.threshold} digits={2} />],
+          ...(run.kind === "matched" && d.selection
+            ? ([
+                [
+                  "Threshold used in the held-out comparison",
+                  d.selection.comparison_threshold === null ? <span className="na">Not recorded</span> : <Val v={d.selection.comparison_threshold} digits={4} />,
+                ],
+                ...(d.selection.threshold_rule ? [["Threshold rule", d.selection.threshold_rule]] : []),
+              ] as [string, React.ReactNode][])
+            : []),
           ["Evaluation split", r.test_evaluated ? "Validation per round; test evaluated" : `Validation${r.validation_rows !== null ? ` (${fmtInt(r.validation_rows)} rows)` : ""}; test not evaluated`],
           ["Selected round", sel !== null ? `Round ${sel}` : <span className="na">Not recorded</span>],
           ["Selection criterion", selectionCriterion(d) ?? <span className="na">Not recorded</span>],
           ...(r.transport ? ([["Transport", r.transport]] as [string, string][]) : []),
+          ...(r.elapsed_seconds !== null ? ([["Elapsed time", `${r.elapsed_seconds} s`]] as [string, string][]) : []),
         ]}
       />
+      {r.traffic && r.traffic.length > 0 && <TrafficTable r={r} />}
       {r.limitations.length > 0 && (
         <div className="limits">
           <h4>Recorded limitations</h4>
@@ -98,6 +119,46 @@ export function RunSummary({ run, d }: { run: RunDef; d: RunData }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Network runs: measured TCP bytes per hospital, exactly as recorded. */
+export function TrafficTable({ r }: { r: RunResult }) {
+  if (!r.traffic) return null;
+  return (
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Measured traffic by hospital">
+      <table>
+        <caption>
+          Measured traffic by hospital for the whole run. {r.measurement ?? "Measurement method not recorded."}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Hospital</th>
+            <th scope="col" className="numcol">Training rows</th>
+            <th scope="col" className="numcol">Upload bytes</th>
+            <th scope="col" className="numcol">Download bytes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {r.traffic.map((t) => (
+            <tr key={t.hospital}>
+              <th scope="row">Hospital {t.hospital}</th>
+              <td className="numcol"><Val v={r.training_rows?.[t.hospital] ?? null} int /></td>
+              <td className="numcol small">{t.upload === null ? <span className="na">Unavailable</span> : fmtBytes(t.upload)}</td>
+              <td className="numcol small">{t.download === null ? <span className="na">Unavailable</span> : fmtBytes(t.download)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Recorded total, all directions</th>
+            <td colSpan={3} className="numcol small">
+              {r.total_tcp_payload_bytes === null ? <span className="na">Not recorded</span> : fmtBytes(r.total_tcp_payload_bytes)}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   );
 }
 
@@ -133,10 +194,15 @@ export function RoundCharts({ d, active, onSelect }: { d: RunData; active?: numb
 export function RoundTable({ d, bytes, active }: { d: RunData; bytes: "array" | "tcp"; active?: number | null }) {
   if (d.rounds.length === 0) return <Notice>This run has no recorded rounds.</Notice>;
   const sel = selectedRound(d);
+  // Network round files record no per-round bytes; their traffic is per run (see the traffic table).
+  const showBytes = d.rounds.some((r) => roundBytes(r, bytes) !== null);
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Round history table">
       <table>
-        <caption>Saved round history. Validation metrics at threshold {d.result.threshold ?? "unrecorded"}. Bytes: {bytesLabel(bytes).toLowerCase()}.</caption>
+        <caption>
+          Saved round history. Validation metrics at threshold {d.result.threshold ?? "unrecorded"}.{" "}
+          {showBytes ? `Bytes: ${bytesLabel(bytes).toLowerCase()}.` : "Per-round bytes are not recorded for this run."}
+        </caption>
         <thead>
           <tr>
             <th scope="col">Round</th>
@@ -146,7 +212,7 @@ export function RoundTable({ d, bytes, active }: { d: RunData; bytes: "array" | 
             <th scope="col" className="numcol">Val. ROC-AUC</th>
             <th scope="col" className="numcol">Val. recall</th>
             <th scope="col" className="numcol">Val. F1</th>
-            <th scope="col" className="numcol">Round bytes, all clients</th>
+            {showBytes && <th scope="col" className="numcol">Round bytes, all clients</th>}
           </tr>
         </thead>
         <tbody>
@@ -170,7 +236,7 @@ export function RoundTable({ d, bytes, active }: { d: RunData; bytes: "array" | 
                 <td className="numcol"><Val v={r.validation?.roc_auc} /></td>
                 <td className="numcol"><Val v={r.validation?.recall} /></td>
                 <td className="numcol"><Val v={r.validation?.f1} /></td>
-                <td className="numcol small">{b === null ? <span className="na">Not recorded for every client</span> : fmtBytes(b)}</td>
+                {showBytes && <td className="numcol small">{b === null ? <span className="na">Not recorded for every client</span> : fmtBytes(b)}</td>}
               </tr>
             );
           })}

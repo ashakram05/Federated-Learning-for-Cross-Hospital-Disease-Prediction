@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { bytesLabel, RoundCharts, RoundTable, RunSummary, useRun } from "../components/run";
+import { bytesLabel, RoundCharts, RoundTable, RunSummary, TrafficTable, useRun } from "../components/run";
 import { PageHead } from "../components/Shell";
 import { ArtifactView, Badge, Card, ConfusionMatrix, KeyValues, METRIC_COLUMNS, MetricsTable, Notice, Sources, StatTile, Val, type MetricRow } from "../components/ui";
 import { useArtifact, useManifest } from "../lib/artifacts";
@@ -12,7 +12,6 @@ import {
   parseMatched,
   parseNetworkSummary,
   parseRunResult,
-  primitiveEntries,
   seedSeries,
   type MatchedModel,
   type NetworkSummary,
@@ -263,11 +262,10 @@ function Preliminary() {
 // ---- Networked FedAvg -----------------------------------------------------------
 
 const NETWORK_METRICS: { key: string; label: string; kind: "int" | "metric" | "bytes" }[] = [
-  { key: "completed_rounds", label: "Completed rounds", kind: "int" },
   { key: "roc_auc", label: "Validation ROC-AUC", kind: "metric" },
   { key: "average_precision", label: "Validation avg. precision", kind: "metric" },
   { key: "binary_crossentropy", label: "Validation binary cross-entropy", kind: "metric" },
-  { key: "tcp_payload_bytes", label: "TCP payload bytes (per run)", kind: "bytes" },
+  { key: "tcp_payload_bytes", label: "TCP payload bytes, whole run (all hospitals, both directions)", kind: "bytes" },
 ];
 
 function cell(v: number | null, kind: "int" | "metric" | "bytes") {
@@ -284,7 +282,8 @@ function NetworkTable({ s, task }: { s: NetworkSummary; task: TaskId }) {
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Network runs by seed">
       <table>
         <caption>
-          Networked FedAvg, {TASKS[task].label}. One column per recorded seed; mean and sample SD are the recorded values.
+          Networked FedAvg, {TASKS[task].label}, validation split. One column per recorded seed; mean and sample SD are the recorded values
+          ("Unavailable" where the summary records none).
         </caption>
         <thead>
           <tr>
@@ -350,6 +349,7 @@ function NetworkSeedHistory({ task }: { task: TaskId }) {
         <ArtifactView loaded={loaded} what={run.label}>
           {(d) => (
             <>
+              <TrafficTable r={d.result} />
               <RoundCharts d={d} />
               <RoundTable d={d} bytes="tcp" />
             </>
@@ -371,8 +371,8 @@ function Network({ task }: { task: TaskId }) {
     >
       <Notice kind="info" title="Two different byte measurements.">
         The sequential simulation records <strong>uploaded model array bytes before serialization</strong>. The network study records{" "}
-        <strong>measured TCP payload bytes</strong>, which include HTTP/2 and gRPC framing. They are not comparable, and per-hospital totals are
-        not inferred from aggregate figures.
+        <strong>measured TCP payload bytes</strong>, which include HTTP/2 and gRPC framing. They are not comparable. Per-hospital traffic is shown only
+        where a run file records it, never split out of a total.
       </Notice>
       <ArtifactView loaded={summary} what="The networked FedAvg summary">
         {(s) => (
@@ -381,6 +381,8 @@ function Network({ task }: { task: TaskId }) {
               items={[
                 ["Transport", s.transport ?? "Localhost gRPC (not recorded in summary)"],
                 ["Recorded seeds", s.seeds.join(", ") || "none"],
+                ["Rounds per run", s.rounds === null ? <span className="na">Not recorded</span> : String(s.rounds)],
+                ["Evaluation split", "Validation only; the test split is not used in this study"],
               ]}
             />
             <NetworkTable s={s} task={task} />
@@ -397,9 +399,9 @@ function Network({ task }: { task: TaskId }) {
 // ---- Privacy and limitations ------------------------------------------------------
 
 function TlsEvidence() {
-  const summary = useArtifact(TLS_SUMMARY_PATH, (v) => v);
+  const summary = useArtifact(TLS_SUMMARY_PATH, parseNetworkSummary);
   const result = useArtifact(TLS_RESULT_PATH, parseRunResult);
-  const rawResult = useArtifact(TLS_RESULT_PATH, (v) => v);
+  const yesNo = (v: boolean | null) => (v === null ? <span className="na">Not recorded</span> : v ? "Yes" : "No");
   return (
     <Card
       title="Transport check: server-authenticated TLS"
@@ -407,25 +409,40 @@ function TlsEvidence() {
       badge={<Badge kind="saved" />}
       level={3}
     >
-      <ArtifactView loaded={summary} what="TLS evidence summary">
-        {(s) => {
-          const tls = primitiveEntries((s as Record<string, unknown>).tls_validation ?? s);
-          return tls.length ? <KeyValues items={tls.map(([k, v]) => [k, String(v)])} /> : <p className="na">No TLS validation fields recorded.</p>;
-        }}
-      </ArtifactView>
       <ArtifactView loaded={result} what="TLS run result">
-        {(r) => (
-          <KeyValues
-            items={[
-              ["Status", r.status ?? "unrecorded"],
-              ["Task", r.task ?? "unrecorded"],
-              ["Seed", r.seed ?? "unrecorded"],
-              ...(rawResult?.status === "ok" ? primitiveEntries((rawResult.data as Record<string, unknown>).tls_validation).map(([k, v]) => [`tls_validation.${k}`, String(v)] as [string, string]) : []),
-            ]}
-          />
+        {(r) =>
+          r.tls === null ? (
+            <Notice kind="warn" title="No TLS fields.">The run record has no tls_validation section, so no TLS claim is shown.</Notice>
+          ) : (
+            <>
+              <KeyValues
+                items={[
+                  ["Transport security", r.transport ?? <span className="na">Not recorded</span>],
+                  ["TLS version", r.tls.version ?? <span className="na">Not recorded</span>],
+                  ["Verified server identity", r.tls.server_identity ?? <span className="na">Not recorded</span>],
+                  ["Untrusted certificate rejected", yesNo(r.tls.untrusted_rejected)],
+                  ["Task", r.task === null ? <span className="na">Not recorded</span> : r.task in TASKS ? TASKS[r.task as TaskId].label : r.task],
+                  ["Seed", r.seed ?? <span className="na">Not recorded</span>],
+                  ["Rounds", r.configured_rounds ?? <span className="na">Not recorded</span>],
+                  ["Final validation ROC-AUC", <Val v={r.validation?.roc_auc} digits={4} />],
+                ]}
+              />
+              <TrafficTable r={r} />
+            </>
+          )
+        }
+      </ArtifactView>
+      <ArtifactView loaded={summary} what="TLS evidence summary">
+        {(s) => (
+          <p className="small muted">
+            The TLS summary records seed{s.seeds.length === 1 ? "" : "s"} {s.seeds.join(", ") || "none"} for {Object.keys(s.tasks).map((k) => (k in TASKS ? TASKS[k as TaskId].label : k)).join(", ") || "no task"}.
+          </p>
         )}
       </ArtifactView>
-      <p className="small muted">TLS-run traffic is kept out of the plaintext network table. TLS protects updates in transit; it does not hide them from the server.</p>
+      <p className="small muted">
+        TLS-run traffic is kept out of the plaintext network table because encryption changes the byte counts. TLS protects updates in transit; it does
+        not hide them from the server.
+      </p>
       <Sources paths={[TLS_SUMMARY_PATH, TLS_RESULT_PATH]} />
     </Card>
   );

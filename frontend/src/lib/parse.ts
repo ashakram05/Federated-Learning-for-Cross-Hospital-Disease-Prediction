@@ -204,7 +204,8 @@ export function parseRounds(v: unknown, at = "rounds"): Round[] {
           tcp_payload_bytes: optInt(co.tcp_payload_bytes),
         };
       }),
-      validation: optMetrics(o.validation_metrics, `${at}[${i}].validation_metrics`),
+      // Sequential runs record "validation_metrics"; the network runs record "validation".
+      validation: optMetrics(o.validation_metrics ?? o.validation, `${at}[${i}].validation_metrics`),
     };
   });
   rounds.forEach((r, i) => {
@@ -231,6 +232,14 @@ export interface RunResult {
   validation_rows: number | null;
   test_evaluated: boolean | null;
   transport: string | null;
+  /** Network runs: per-hospital measured TCP bytes, as recorded. */
+  traffic: { hospital: Hospital; upload: number | null; download: number | null }[] | null;
+  /** Network runs: training rows per hospital, as recorded. */
+  training_rows: Partial<Record<Hospital, number | null>> | null;
+  total_tcp_payload_bytes: number | null;
+  measurement: string | null;
+  elapsed_seconds: number | null;
+  tls: { version: string | null; server_identity: string | null; untrusted_rejected: boolean | null } | null;
   history: Round[] | null;
   data_sha256: { train: string | null; validation: string | null } | null;
   limitations: string[];
@@ -252,10 +261,30 @@ export function parseRunResult(v: unknown): RunResult {
     optimizer_state: optStr(o.optimizer_state),
     selection: optStr(o.selection),
     selected_round: optInt(o.selected_round),
-    validation: optMetrics(o.validation_metrics, "validation_metrics"),
+    // Network runs record their end-of-run validation metrics as "final_validation".
+    validation: optMetrics(o.validation_metrics ?? o.final_validation, "validation_metrics"),
     validation_rows: optInt(o.validation_rows),
     test_evaluated: typeof o.test_evaluated === "boolean" ? o.test_evaluated : null,
-    transport: optStr(o.transport),
+    transport: optStr(o.transport) ?? optStr(o.transport_security),
+    traffic: isObj(o.traffic)
+      ? HOSPITALS.filter((h) => isObj((o.traffic as Obj)[h])).map((h) => {
+          const t = (o.traffic as Obj)[h] as Obj;
+          return { hospital: h, upload: optInt(t.upload_bytes), download: optInt(t.download_bytes) };
+        })
+      : null,
+    training_rows: isObj(o.training_rows)
+      ? Object.fromEntries(HOSPITALS.filter((h) => h in (o.training_rows as Obj)).map((h) => [h, optInt((o.training_rows as Obj)[h])]))
+      : null,
+    total_tcp_payload_bytes: optInt(o.total_tcp_payload_bytes),
+    measurement: optStr(o.measurement),
+    elapsed_seconds: optNum(o.elapsed_seconds),
+    tls: isObj(o.tls_validation)
+      ? {
+          version: optStr(o.tls_validation.version),
+          server_identity: optStr(o.tls_validation.verified_server_identity),
+          untrusted_rejected: typeof o.tls_validation.untrusted_certificate_rejected === "boolean" ? o.tls_validation.untrusted_certificate_rejected : null,
+        }
+      : null,
     history: o.history === undefined ? null : parseRounds(o.history, "history"),
     data_sha256: sha,
     limitations: strList(o.limitations),
@@ -323,12 +352,22 @@ export function parseMatched(v: unknown): Matched {
 export interface Selection {
   selected_round: number | null;
   criterion: string | null;
+  /** Threshold the held-out comparison used for the FedAvg model (validation-selected for diabetes). */
+  comparison_threshold: number | null;
+  threshold_rule: string | null;
 }
+/**
+ * The matched selection.json records one entry per model under "models"; the
+ * FedAvg entry's selected_step is its selected round.
+ */
 export function parseSelection(v: unknown): Selection {
   const o = obj(v, "selection");
+  const fed = isObj(o.models) && isObj(o.models.fedavg) ? o.models.fedavg : {};
   return {
-    selected_round: optInt(o.selected_round) ?? optInt(o.round),
-    criterion: optStr(o.criterion) ?? optStr(o.selection) ?? optStr(o.rule),
+    selected_round: optInt(o.selected_round) ?? optInt(o.round) ?? optInt(fed.selected_step),
+    criterion: optStr(o.criterion) ?? optStr(o.selection) ?? optStr(o.rule) ?? optStr(o.checkpoint_rule),
+    comparison_threshold: optNum(fed.threshold),
+    threshold_rule: optStr(o.threshold_rule),
   };
 }
 
@@ -344,6 +383,7 @@ export interface SeedSeries {
 }
 export interface NetworkSummary {
   seeds: number[];
+  rounds: number | null;
   transport: string | null;
   tasks: Record<string, Obj>;
 }
@@ -354,7 +394,7 @@ export function parseNetworkSummary(v: unknown): NetworkSummary {
   const tasks = obj(o.tasks, "tasks");
   const out: Record<string, Obj> = {};
   for (const [k, t] of Object.entries(tasks)) if (isObj(t)) out[k] = t;
-  return { seeds, transport: optStr(o.transport), tasks: out };
+  return { seeds, rounds: optInt(o.rounds), transport: optStr(o.transport), tasks: out };
 }
 
 /**

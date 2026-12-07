@@ -54,14 +54,15 @@ artifacts. CSV, checkpoint, and key files are always rejected.
 | Standalone centralized FNN | `revised_v1/fnn/{task}/result.json` | Yes |
 | Preliminary cardiovascular demo | `revised_v1/notebook_fedavg_smoke/20261119T134708695132Z/…`, `revised_v1/local_fnn/cardiovascular/result.json` | Yes |
 | Earlier 10-round cardiovascular run | `revised_v1/fedavg/cardiovascular_10_rounds/` | Yes |
-| Matched held-out FNN comparison | `revised_v1/matched_fnn/{task}/result.json`, `…/selection.json`, `…/fedavg/{rounds,result}.json` | No |
-| Networked FedAvg (gRPC) | `revised_v1/network_fedavg/summary.json`, `…/{task}/seed_{n}/{rounds,result}.json` | No |
-| TLS evidence | `revised_v1/network_fedavg_tls_verified/…` | No |
+| Matched held-out FNN comparison | `revised_v1/matched_fnn/{task}/result.json`, `…/selection.json`, `…/fedavg/{rounds,result}.json` | Yes |
+| Networked FedAvg (gRPC) | `revised_v1/network_fedavg/summary.json`, `…/{task}/seed_{n}/{rounds,result}.json` | Yes (seeds 42–44) |
+| TLS evidence | `revised_v1/network_fedavg_tls_verified/…` | Yes (diabetes full, seed 42) |
 
 Missing files appear in the UI as **Result unavailable**, with the expected path.
 Other sections keep working. The parsers for the matched, network, and TLS files
-follow the schema in the frontend brief. They are tested on synthetic inputs
-only, so check those screens once the real files exist.
+read the saved files' own field names, and `npm test` checks them against the
+real files. Values the files do not record, such as the mean and SD of network
+TCP bytes or per-round network bytes, show as *Unavailable* and are not computed.
 
 ## Behaviour notes
 
@@ -71,7 +72,9 @@ only, so check those screens once the real files exist.
   zero shows `0.000`.
 - **Cross-checks.** A round file must match the history in its run record. The
   preliminary comparison requires equal train and validation data hashes for
-  the local and FedAvg records. A matched result must name the selected task.
+  the local and FedAvg records. A matched result must name the selected task,
+  and the FedAvg selected round in `selection.json` must equal the one in the
+  run record.
   If a check fails, the comparison is withheld and a short message explains why.
 - **Shared selections.** Task, hospital, run, and monitor mode live in the URL.
   Changing the task clears the run, so no screen shows another task's data.

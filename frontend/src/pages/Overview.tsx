@@ -126,8 +126,8 @@ export function Overview() {
               ))}
             </ul>
             <p className="small muted">
-              Each dataset has one published Kaggle version; the local files are pinned by SHA-256 but not yet matched to it. The diabetes class
-              definition (where prediabetes falls) is unverified. Details are in Results &amp; Reports under Data &amp; provenance.
+              Both local files match Kaggle version 1 byte for byte (SHA-256, checked 30 November 2026). In the diabetes target, prediabetes is in
+              class 0 and class 1 is diabetes only. Details are in Results &amp; Reports under Data &amp; provenance.
             </p>
             <p className="small">
               Revised v1 (the project's split protocol, not a dataset release): group-disjoint train/validation/test splits, shared preprocessing
