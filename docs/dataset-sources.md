@@ -37,3 +37,28 @@ from self-reported survey responses. Prediabetes is included in binary class 0.
 The [CDC 2015 BRFSS codebook](https://www.cdc.gov/brfss/annual_data/2015/pdf/CODEBOOK15_LLCP.pdf)
 documents the original survey categories. The project preserves the bundled
 binary mapping in both feature representations.
+
+## Source metadata check — 4 December 2026
+
+Read from the Kaggle API dataset metadata (`https://www.kaggle.com/api/v1/datasets/view/<owner>/<dataset>`). The HTML dataset pages and the diabetes author's cleaning notebook returned only their titles, so they could not be read.
+
+| Dataset | Published versions | Stated target definition |
+|---|---|---|
+| sulianova/cardiovascular-disease-dataset | One: version 1, "Initial release", 2019-01-20 | `cardio`: "Presence or absence of cardiovascular disease", binary. The 0/1 coding is not stated. |
+| alexteboul/diabetes-health-indicators-dataset | One: version 1, "Initial release", 2021-11-08 | `Diabetes_binary`: "0 is for no diabetes, and 1 is for prediabetes or diabetes." Pregnancy-only diabetes is not mentioned for the binary file. In the separate `Diabetes_012` file, 0 is "no diabetes or only during pregnancy", 1 is "prediabetes" and 2 is "diabetes". |
+
+The metadata description conflicts with the direct comparison above: it says
+binary class 1 includes prediabetes, while the downloaded version 1 files show
+all 4,631 prediabetes records in binary class 0. The project preserves the
+downloaded file's labels without remapping.
+
+What this establishes:
+
+- Each dataset has only one published Kaggle version. The local CSVs were downloaded with version 1 requested and matched those extracted archives byte for byte by SHA-256. Kaggle did not provide a file hash for comparison.
+- The source description places prediabetes in **class 1** of `Diabetes_binary`, but the version 1 file comparison places all prediabetes records in class 0. The author's cleaning notebook was unreadable, so the reason for this discrepancy is unknown.
+- The project uses `Diabetes_binary` exactly as distributed, with no remapping, so this question changes label interpretation only, not any saved result. Existing results, splits and partitions are unchanged.
+- "revised_v1" in this repository names the project's split protocol. It is not a dataset release number.
+
+The direct comparison establishes the bundled diabetes label mapping. The
+original source's intended recoding remains unclear. Confirm the `cardio` 0/1
+coding from the original data dictionary.

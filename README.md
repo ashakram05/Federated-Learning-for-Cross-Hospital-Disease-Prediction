@@ -49,7 +49,20 @@ $python = ".\.venv\Scripts\python.exe"
 ```
 
 The read-only dashboard uses committed experiment results and can launch from
-a fresh clone. The [demo guide](docs/evaluation-1-demo.md) describes the
+a fresh clone.
+
+### CareFL web frontend
+
+The Evaluation 1 web frontend lives in [frontend/](frontend/README.md). It reads
+the same saved results and needs only Node.js:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The Streamlit dashboard remains the fallback. The [demo guide](docs/evaluation-1-demo.md) describes the
 dashboard and the separate HTML prototype.
 
 ### Reproduce training

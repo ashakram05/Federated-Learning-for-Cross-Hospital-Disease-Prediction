@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Staged copies of results/ artifacts; regenerate with `npm run stage`.
+public/artifacts/
